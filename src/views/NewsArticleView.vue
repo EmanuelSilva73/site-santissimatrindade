@@ -206,6 +206,7 @@ watchEffect(() => {
 
 .article-body :deep(img) {
   display: block;
+  margin: 0 0 18px;
   max-width: 100%;
   height: auto;
   border-radius: 12px;
