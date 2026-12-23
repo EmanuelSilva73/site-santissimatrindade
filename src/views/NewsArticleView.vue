@@ -1,12 +1,23 @@
 <script setup>
-import { computed, watchEffect } from 'vue'
+import { computed, ref, watch, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
-import { getNewsBySlug, getRecentNews, site } from '../data/site'
+import { getNewsBySlug, getNewsHtml, getRecentNews, site } from '../data/site'
 import PageHeader from '../components/PageHeader.vue'
 
 const route = useRoute()
 const article = computed(() => getNewsBySlug(route.params.slug))
 const recent = computed(() => getRecentNews(route.params.slug, 5))
+
+const bodyHtml = ref('')
+watch(
+  () => route.params.slug,
+  async (slug) => {
+    bodyHtml.value = ''
+    const html = await getNewsHtml(slug)
+    if (slug === route.params.slug) bodyHtml.value = html
+  },
+  { immediate: true },
+)
 
 const breadcrumbs = computed(() => [
   { label: 'Início', to: '/' },
@@ -44,7 +55,14 @@ watchEffect(() => {
 
         <div class="article-layout">
           <article class="article-main">
+            <img
+              v-if="article.photo"
+              class="article-photo"
+              :src="article.photo"
+              :alt="article.photo_label"
+            />
             <div
+              v-else
               class="article-photo photo-placeholder"
               role="img"
               :aria-label="article.photo_label"
@@ -52,11 +70,9 @@ watchEffect(() => {
               <span>{{ article.photo_label }}</span>
             </div>
 
-            <div class="article-body">
-              <p v-for="(paragraph, i) in article.body" :key="i">
-                {{ paragraph }}
-              </p>
-            </div>
+            <!-- HTML já filtrado por scripts/lib/sincronizar.mjs -->
+            <!-- eslint-disable-next-line vue/no-v-html -->
+            <div class="article-body" v-html="bodyHtml" />
           </article>
 
           <aside class="article-sidebar" aria-label="Notícias Recentes">
@@ -150,15 +166,56 @@ watchEffect(() => {
 .article-photo {
   width: 100%;
   aspect-ratio: 16 / 9;
+  object-fit: cover;
   border-radius: 18px;
   margin: 0 0 28px;
 }
 
-.article-body p {
-  margin: 0 0 18px;
+.article-body {
   font-size: 1.05rem;
   line-height: 1.7;
   color: var(--parish-ink);
+  overflow-wrap: anywhere;
+}
+
+/* :deep() porque o texto vem do Directus via v-html */
+.article-body :deep(:is(p, ul, ol, blockquote, figure, table)) {
+  margin: 0 0 18px;
+}
+
+.article-body :deep(:is(ul, ol)) {
+  padding-left: 1.5rem;
+}
+
+.article-body :deep(:is(h2, h3, h4)) {
+  margin: 28px 0 12px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--parish-navy);
+}
+
+.article-body :deep(blockquote) {
+  padding-left: 16px;
+  border-left: 3px solid var(--parish-gold);
+}
+
+.article-body :deep(a) {
+  color: var(--parish-maroon);
+}
+
+.article-body :deep(img) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+.article-body :deep(iframe) {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 12px;
 }
 
 .article-sidebar {

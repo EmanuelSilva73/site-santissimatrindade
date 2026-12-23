@@ -1,0 +1,19 @@
+# Painel de notícias (Directus). Roda só neste PC: o visitante do site nunca acessa.
+services:
+  directus:
+    image: directus/directus:12.8.0
+    restart: unless-stopped
+    ports:
+      # 127.0.0.1 impede outros aparelhos da rede de abrir o painel. Não remover.
+      - '127.0.0.1:8055:8055'
+    volumes:
+      - ./database:/directus/database
+      - ./uploads:/directus/uploads
+    environment:
+      SECRET: ${SECRET:?preencha o arquivo directus/.env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?preencha o arquivo directus/.env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?preencha o arquivo directus/.env}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?preencha o arquivo directus/.env}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8055}
+      DB_CLIENT: sqlite3
+      DB_FILENAME: /directus/database/data.db

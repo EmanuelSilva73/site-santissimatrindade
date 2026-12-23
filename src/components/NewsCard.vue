@@ -6,7 +6,15 @@ defineProps({
 
 <template>
   <article class="news-card card-surface">
+    <img
+      v-if="item.photo_card"
+      class="news-card__photo"
+      :src="item.photo_card"
+      :alt="item.photo_label"
+      loading="lazy"
+    />
     <div
+      v-else
       class="news-card__photo photo-placeholder"
       role="img"
       :aria-label="item.photo_label"
@@ -43,6 +51,7 @@ defineProps({
 .news-card__photo {
   aspect-ratio: 16 / 10;
   width: 100%;
+  object-fit: cover;
 }
 
 .news-card__body {
