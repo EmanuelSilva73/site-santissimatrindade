@@ -36,7 +36,6 @@ const items = getHomepageNews()
 <style scoped>
 .news {
   background: var(--parish-cream);
-  padding-top: 24px;
 }
 
 .news-header {

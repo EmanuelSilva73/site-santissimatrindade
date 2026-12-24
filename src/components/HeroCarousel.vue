@@ -175,8 +175,8 @@ function linkAttrs(btn) {
 <style scoped>
 .hero {
   padding-top: 40px;
-  padding-bottom: 72px;
-  background: var(--parish-cream);
+  padding-bottom: 96px;
+  background: var(--parish-cream-deep);
   overflow: hidden;
 }
 
@@ -194,7 +194,7 @@ function linkAttrs(btn) {
 .hero-title {
   margin: 18px 0 16px;
   font-family: var(--font-display);
-  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  font-size: clamp(2.4rem, 6vw, 4.5rem);
   font-weight: 600;
   line-height: 1.08;
   color: var(--parish-navy);
@@ -204,7 +204,7 @@ function linkAttrs(btn) {
 .hero-text {
   margin: 0 0 28px;
   max-width: 38ch;
-  font-size: 1.1rem;
+  font-size: 1.2rem;
   line-height: 1.6;
   color: var(--parish-muted);
 }
@@ -256,7 +256,7 @@ function linkAttrs(btn) {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: #d8cfc0;
+  background: #c4b69f;
   cursor: pointer;
   transition: width 0.2s ease, background 0.2s ease, border-radius 0.2s ease;
 }
@@ -269,7 +269,21 @@ function linkAttrs(btn) {
 
 .hero-visual {
   position: relative;
+  isolation: isolate;
   min-height: 420px;
+}
+
+/* Arcos dourados que repetem a forma da foto e ocupam o vão até o texto */
+.hero-visual::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -190px;
+  right: -190px;
+  width: 800px;
+  height: 900px;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='900' viewBox='-100 -100 800 900'><g fill='none' stroke='%23c9a977' stroke-width='1.5'><path d='M56 900V300A244 244 0 0 1 544 300V900' opacity='0.85'/><path d='M22 900V300A278 278 0 0 1 578 300V900' opacity='0.70'/><path d='M-12 900V300A312 312 0 0 1 612 300V900' opacity='0.55'/><path d='M-46 900V300A346 346 0 0 1 646 300V900' opacity='0.40'/><path d='M-80 900V300A380 380 0 0 1 680 300V900' opacity='0.25'/></g></svg>") no-repeat;
+  pointer-events: none;
 }
 
 .hero-photo {
@@ -400,6 +414,11 @@ function linkAttrs(btn) {
 }
 
 @media (max-width: 960px) {
+  /* Em uma coluna, os arcos passariam por trás dos botões */
+  .hero-visual::before {
+    display: none;
+  }
+
   .hero-grid {
     grid-template-columns: 1fr;
     gap: 36px;

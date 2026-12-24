@@ -152,7 +152,7 @@ function submit() {
 
 <style scoped>
 .contact {
-  background: var(--parish-cream);
+  background: var(--parish-cream-deep);
 }
 
 .panel {
