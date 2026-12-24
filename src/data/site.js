@@ -96,9 +96,9 @@ export const heroCarousel = {
         label: 'Foto — adoração ao Santíssimo',
       },
       cartao: {
-        linha_cima: 'Depois da Santa Missa',
+        linha_cima: 'Todo domingo',
         destaque: 'Adoração ao Santíssimo',
-        complemento: 'Quando: [dia e horário a confirmar]',
+        complemento: 'Logo após a missa de domingo.',
       },
     },
     {
