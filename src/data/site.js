@@ -888,7 +888,6 @@ export const contact = {
   ],
   phone_label: 'Secretaria',
   cnpj: '[CNPJ a confirmar]',
-  email: '[E-mail a confirmar]',
   phone: '(86) 3305-3327',
   phone_href: 'tel:+558633053327',
   instagram_label: 'Instagram',
@@ -1013,7 +1012,6 @@ export const footer = {
   contato_labels: {
     endereco: 'Endereço',
     cnpj: 'CNPJ',
-    email: 'E-mail',
     telefone: 'Telefone',
   },
   secretaria_title: 'Secretaria',

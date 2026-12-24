@@ -22,13 +22,6 @@ const contatos = [
     lines: [contact.cnpj],
   },
   {
-    key: 'email',
-    icon: 'mdi-email-outline',
-    label: L.email,
-    lines: [contact.email],
-    href: isPlaceholder(contact.email) ? null : `mailto:${contact.email}`,
-  },
-  {
     key: 'telefone',
     icon: 'mdi-phone-outline',
     label: L.telefone,
