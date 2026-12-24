@@ -4,6 +4,8 @@
   "build": {
     "command": "bun run build"
   },
+  // Exigido pelo Cloudflare para gerar um link de prévia de cada ramo
+  "previews": {},
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"
