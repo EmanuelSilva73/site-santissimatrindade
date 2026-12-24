@@ -133,12 +133,26 @@ function linkAttrs(btn) {
           <span>{{ slide.foto.label }}</span>
         </div>
 
-        <aside class="hero-card card-surface" :aria-label="slide.cartao.destaque">
+        <aside
+          class="hero-card card-surface"
+          :class="{ 'hero-card--times': slide.cartao.horarios }"
+          :aria-label="slide.cartao.destaque">
           <p class="hero-card__top">
             <span class="hero-card__dot" aria-hidden="true" />
             {{ slide.cartao.linha_cima }}
           </p>
           <h2 class="hero-card__title">{{ slide.cartao.destaque }}</h2>
+          <ul v-if="slide.cartao.horarios" class="hero-times">
+            <li v-for="h in slide.cartao.horarios" :key="h.nome" class="hero-times__row">
+              <span>
+                <span class="hero-times__name">{{ h.nome }}</span>
+                <span class="hero-times__day">{{ h.dia }}</span>
+              </span>
+              <span class="hero-times__hours">
+                <span v-for="hora in h.horas" :key="hora" class="hero-times__hour">{{ hora }}</span>
+              </span>
+            </li>
+          </ul>
           <p v-if="slide.cartao.complemento" class="hero-card__comp">
             {{ slide.cartao.complemento }}
           </p>
@@ -318,6 +332,67 @@ function linkAttrs(btn) {
   color: var(--parish-muted);
 }
 
+.hero-card--times {
+  width: min(100%, 380px);
+  bottom: -56px; /* deixa o presépio livre */
+  background: #fff;
+}
+
+.hero-card--times .hero-card__title {
+  font-size: 1.75rem;
+}
+
+.hero-times {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero-times__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(27, 42, 74, 0.12);
+}
+
+.hero-times__row:last-child {
+  padding-bottom: 0;
+}
+
+.hero-times__name,
+.hero-times__day {
+  display: block;
+  line-height: 1.3;
+}
+
+.hero-times__name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--parish-navy);
+}
+
+.hero-times__day {
+  color: var(--parish-muted);
+}
+
+.hero-times__hours {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+.hero-times__hour {
+  padding: 5px 13px;
+  border-radius: var(--radius-pill);
+  background: var(--parish-maroon);
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
 .hero-card__link {
   display: inline-block;
   margin-top: 6px;
@@ -341,7 +416,8 @@ function linkAttrs(btn) {
     margin-inline: auto;
   }
 
-  .hero-card {
+  .hero-card,
+  .hero-card--times {
     position: relative;
     left: auto;
     bottom: auto;

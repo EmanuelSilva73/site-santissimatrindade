@@ -54,6 +54,7 @@ export const navLinks = [
  * Banners do topo — autoplay 7s, pausa no hover / botão.
  * `ate` (opcional): 'AAAA-MM-DD', último dia em que o banner aparece.
  * `foto.src` (opcional): imagem em pé, 4:5; sem ela, aparece o quadro reservado.
+ * `cartao.horarios` (opcional): horários em destaque, no lugar de complemento e rotulo_info.
  */
 export const heroCarousel = {
   autoplay_ms: 7000,
@@ -74,8 +75,10 @@ export const heroCarousel = {
       cartao: {
         linha_cima: '24 e 25 de dezembro',
         destaque: 'Celebração do Natal',
-        complemento: 'Vigília de Natal: quinta, 24/12, às 19h',
-        rotulo_info: 'Natal do Senhor: sexta, 25/12, às 9h e 19h',
+        horarios: [
+          { nome: 'Vigília de Natal', dia: 'Quinta, 24/12', horas: ['19h'] },
+          { nome: 'Natal do Senhor', dia: 'Sexta, 25/12', horas: ['9h', '19h'] },
+        ],
       },
     },
     {
