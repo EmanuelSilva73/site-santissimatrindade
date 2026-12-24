@@ -67,7 +67,7 @@ No Linux: `git clone`, `bun install` e `bun run painel`.
 
 ### Usar no dia a dia
 
-1. Abra o ícone **Painel da Paroquia** (ou `bun run painel`). Ele liga sem janela e abre no navegador em até 1 minuto.
+1. Abra o ícone **Painel da Paroquia** (ou `bun run painel`). Ele liga sem janela e abre no navegador em até 1 minuto. No Windows, também liga sozinho com o computador.
 2. Entre em http://localhost:8055, crie a notícia, mude a situação para **Publicada** e salve.
 3. O site é atualizado sozinho a cada 10 minutos. Para enviar na hora: `bun run publicar`.
 4. Para desligar, use o ícone **Desligar painel**, que envia o que faltar antes de fechar. O site continua no ar. Mensagens em `directus/database/painel.log`.

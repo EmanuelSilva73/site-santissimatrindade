@@ -152,7 +152,7 @@ function criarAtalhos() {
     return
   }
   writeFileSync(dados('.atalhos'), '1')
-  avisar('Ícones criados na área de trabalho: "Painel da Paroquia" e "Desligar painel".')
+  avisar('Ícones criados na área de trabalho: "Painel da Paroquia" e "Desligar painel". Ele também liga junto com o Windows.')
   if (!oculto) avisar('Para usar sem esta janela, feche-a e abra pelo ícone "Painel da Paroquia".')
 }
 

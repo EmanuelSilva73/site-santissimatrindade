@@ -1,4 +1,5 @@
 ﻿# Liga o painel sem janela. Aberto pelo ícone "Painel da Paroquia".
+param([switch]$SemNavegador)
 $raiz = Split-Path (Split-Path $PSScriptRoot)
 $dados = Join-Path $raiz 'directus\database'
 $log = Join-Path $dados 'painel.log'
@@ -14,7 +15,7 @@ function Ligado {
   try { [void](Invoke-WebRequest "$endereco/server/ping" -UseBasicParsing -TimeoutSec 3); $true } catch { $false }
 }
 
-if (Ligado) { Start-Process "$endereco/admin/content"; exit }
+if (Ligado) { if (-not $SemNavegador) { Start-Process "$endereco/admin/content" }; exit }
 
 # A primeira vez pede e-mail e senha, então precisa da janela
 if (-not (Test-Path (Join-Path $raiz 'directus\.env'))) { Start-Process (Join-Path $raiz 'Painel.bat'); exit }
@@ -31,7 +32,8 @@ New-Item -ItemType Directory -Force $dados | Out-Null
 Remove-Item $parar -Force -ErrorAction SilentlyContinue
 $env:Path = "$env:USERPROFILE\.bun\bin;$env:Path"
 $env:PAINEL_OCULTO = '1'
-cmd /c "bun scripts/painel.mjs > ""$log"" 2>&1"
+$opcao = if ($SemNavegador) { '--sem-navegador' } else { '' }
+cmd /c "bun scripts/painel.mjs $opcao > ""$log"" 2>&1"
 
 # Só avisa quando parou por erro, e não pelo ícone de desligar
 if ($LASTEXITCODE -ne 0 -and -not (Test-Path $parar)) {
