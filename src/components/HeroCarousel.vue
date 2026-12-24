@@ -176,7 +176,8 @@ function linkAttrs(btn) {
 .hero {
   padding-top: 40px;
   padding-bottom: 96px;
-  background: var(--parish-cream-deep);
+  border-bottom: 1px solid #ebe3d6; /* mantém a divisão nítida com o fundo claro */
+  background: var(--parish-cream-soft);
   overflow: hidden;
 }
 

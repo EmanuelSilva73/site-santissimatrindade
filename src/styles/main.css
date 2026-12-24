@@ -4,6 +4,7 @@
   --parish-gold: #b08a55;
   --parish-cream: #ffffff;
   --parish-cream-deep: #f0ebe3;
+  --parish-cream-soft: #faf7f2; /* fundo do banner e do contato */
   --parish-ink: #1a1a1a;
   --parish-muted: #5c6570;
   --parish-card-border: rgba(27, 42, 74, 0.08);
@@ -46,6 +47,7 @@ html.a11y-contrast {
   --parish-gold: #ffd700;
   --parish-cream: #ffffff;
   --parish-cream-deep: #ffffff;
+  --parish-cream-soft: #ffffff;
   --parish-ink: #000000;
   --parish-muted: #1a1a1a;
   --parish-card-border: #000000;
