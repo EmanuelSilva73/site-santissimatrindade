@@ -124,6 +124,7 @@ export const dizimo = {
   title: secoes.dizimo.titulo,
   text: secoes.dizimo.texto,
   quote: secoes.dizimo.versiculo,
+  chave_pix: paroquia.chave_pix,
   pix_qr: paroquia.pix_qr,
   pix_favorecido: paroquia.pix_favorecido,
 }

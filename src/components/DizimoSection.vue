@@ -1,7 +1,18 @@
 <script setup>
+import { ref } from 'vue'
 import { dizimo } from '../data/site'
 
 const base = import.meta.env.BASE_URL
+const aviso = ref('')
+
+async function copiarChave() {
+  try {
+    await navigator.clipboard.writeText(dizimo.chave_pix)
+    aviso.value = 'Chave copiada. Cole no app do seu banco.'
+  } catch {
+    aviso.value = 'Não foi possível copiar. Toque e segure a chave para copiar.'
+  }
+}
 </script>
 
 <template>
@@ -27,7 +38,7 @@ const base = import.meta.env.BASE_URL
 
         <v-col cols="12" md="6">
           <div class="pix-card card-surface">
-            <div class="pix-qr">
+            <div v-if="dizimo.pix_qr || !dizimo.chave_pix" class="pix-qr">
               <img
                 v-if="dizimo.pix_qr"
                 class="pix-qr__img"
@@ -49,6 +60,21 @@ const base = import.meta.env.BASE_URL
             <p v-if="dizimo.pix_qr" class="pix-card__hint">
               Abra o app do seu banco e escaneie o código.
             </p>
+
+            <div v-if="dizimo.chave_pix" class="pix-chave">
+              <span class="pix-chave__rotulo">Chave PIX</span>
+              <strong class="pix-chave__valor">{{ dizimo.chave_pix }}</strong>
+              <v-btn
+                color="primary"
+                rounded="pill"
+                block
+                prepend-icon="mdi-content-copy"
+                @click="copiarChave"
+              >
+                Copiar chave PIX
+              </v-btn>
+              <p class="pix-chave__aviso" role="status">{{ aviso }}</p>
+            </div>
 
             <p v-if="dizimo.pix_favorecido" class="pix-card__favorecido">
               Favorecido: <strong>{{ dizimo.pix_favorecido }}</strong>
@@ -170,6 +196,31 @@ const base = import.meta.env.BASE_URL
   font-size: 0.85rem;
   color: var(--parish-muted);
   text-align: center;
+}
+
+.pix-chave {
+  margin: 16px 0 12px;
+  text-align: center;
+  color: var(--parish-navy);
+}
+
+.pix-chave__rotulo {
+  display: block;
+  font-size: 0.9rem;
+}
+
+.pix-chave__valor {
+  display: block;
+  margin: 2px 0 14px;
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.pix-chave__aviso {
+  min-height: 1.4em;
+  margin: 8px 0 0;
+  font-size: 0.9rem;
 }
 
 .pix-card__favorecido {

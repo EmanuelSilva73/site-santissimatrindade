@@ -8,6 +8,11 @@ const SEMANA = Object.keys(DIAS)
 const paragrafos = (t) => (t || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
 const linhas = (t) => (t || '').split('\n').map((p) => p.trim()).filter(Boolean)
 const linkSeguro = (l) => (/^(\/|https?:\/\/|tel:|mailto:)/i.test(l || '') ? l : '')
+/** Aceita link colado sem o "https://" na frente. */
+const linkDeRede = (l) => {
+  const link = (l || '').trim()
+  return linkSeguro(/^[\w-]+(\.[\w-]+)+(\/|$)/.test(link) ? `https://${link}` : link)
+}
 /** "Deus é amor. (1Jo 4,8)" → { texto, fonte } */
 function versiculo(t) {
   if (!t?.trim()) return null
@@ -65,9 +70,10 @@ export async function lerConteudo(config, baixarFoto) {
       endereco: paroquia.endereco,
       bairro: paroquia.bairro || '',
       mapa: linkSeguro(paroquia.mapa),
-      instagram: (paroquia.instagram || '').replace(/^.*instagram\.com\//i, '').replace(/^@|[/?].*$/g, ''),
-      youtube: linkSeguro(paroquia.youtube),
+      instagram: (paroquia.instagram || '').trim().replace(/^.*instagram\.com\//i, '').replace(/^@|[/?].*$/g, ''),
+      youtube: linkDeRede(paroquia.youtube),
       historia: paragrafos(paroquia.historia),
+      chave_pix: paroquia.chave_pix?.trim() || '',
       pix_favorecido: paroquia.pix_favorecido || '',
       foto: await foto(paroquia.foto, 1000, 'Igreja Matriz da Paróquia Santíssima Trindade'),
       pix_qr: await foto(paroquia.pix_qr, 600, 'QR Code do PIX da paróquia'),

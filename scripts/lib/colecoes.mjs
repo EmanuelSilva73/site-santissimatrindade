@@ -13,6 +13,11 @@ const campo = (field, type, rotulo, meta = {}, schema = {}) => ({
 // Atalhos para os tipos de campo usados no painel
 const linha = (field, rotulo, meta, schema) =>
   campo(field, 'string', rotulo, { options: { trim: true }, ...meta }, schema)
+const rede = (field, rotulo, placeholder) =>
+  linha(field, rotulo, {
+    note: 'Cole o link completo. Vazio, o ícone some do site.',
+    options: { trim: true, placeholder, iconLeft: 'link' },
+  })
 const texto = (field, rotulo, meta) =>
   campo(field, 'text', rotulo, { interface: 'input-multiline', ...meta })
 const foto = (field, rotulo, meta) =>
@@ -70,6 +75,23 @@ const somenteSe = (regra) => ({
   conditions: [{ name: 'mostrar', rule: { _and: [regra] }, hidden: false }],
 })
 
+/** Bloco do formulário: junta campos do mesmo assunto sob um título que abre e fecha. */
+const bloco = (field, rotulo, headerIcon, campos) => [
+  {
+    field: `bloco_${field}`,
+    type: 'alias',
+    schema: null,
+    meta: {
+      interface: 'group-detail',
+      special: ['alias', 'no-data', 'group'],
+      width: 'full',
+      options: { start: 'open', headerIcon },
+      translations: nome(rotulo),
+    },
+  },
+  ...campos.map((c) => ({ ...c, meta: { ...c.meta, group: `bloco_${field}` } })),
+]
+
 const colecao = (collection, rotulo, singular, icon, pasta, sort, meta, fields) => ({
   collection,
   schema: {},
@@ -80,7 +102,7 @@ const colecao = (collection, rotulo, singular, icon, pasta, sort, meta, fields) 
     translations: nome(rotulo, { singular, plural: rotulo }),
     ...meta,
   },
-  fields: [id, ...fields],
+  fields: [id, ...fields.flat()],
 })
 const ordenavel = { sort_field: 'ordem' }
 
@@ -143,35 +165,43 @@ export const COLECOES = [
     archive_value: 'arquivada',
     unarchive_value: 'rascunho',
   }, [
-    linha('titulo', 'Título', { required: true }, { is_nullable: false }),
-    escolha('status', 'Situação', { rascunho: 'Rascunho', publicada: 'Publicada', arquivada: 'Arquivada' }, 'rascunho', {
-      note: 'Só "Publicada" aparece no site.',
-    }),
-    campo('data_publicacao', 'dateTime', 'Data e hora', {
-      interface: 'datetime',
-      width: 'half',
-      note: 'Vazio = agora. Uma data futura agenda a notícia.',
-    }),
-    escolha('categoria', 'Categoria', Object.fromEntries(CATEGORIAS.map((c) => [c, c])), 'Avisos'),
-    linha('autor', 'Autor', { width: 'half' }, { default_value: 'Secretaria paroquial' }),
-    texto('resumo', 'Resumo', {
-      note: 'Uma ou duas frases, exibidas no cartão da notícia.',
-      options: { softLength: 160 },
-    }),
-    foto('foto', 'Foto de capa'),
-    linha('foto_descricao', 'Descrição da foto', {
-      note: 'Lida em voz alta para pessoas cegas. Ex.: "Fiéis na procissão".',
-    }),
-    campo('texto', 'text', 'Texto', {
-      interface: 'input-rich-text-html',
-      required: true,
-      options: {
-        toolbar: [
-          'bold', 'italic', 'h2', 'h3', 'bullist', 'numlist', 'blockquote',
-          'customLink', 'customImage', 'removeformat', 'undo', 'redo', 'fullscreen',
-        ],
-      },
-    }),
+    bloco('noticia', 'Notícia', 'article', [
+      linha('titulo', 'Título', { required: true }, { is_nullable: false }),
+      escolha('categoria', 'Categoria', Object.fromEntries(CATEGORIAS.map((c) => [c, c])), 'Avisos'),
+      linha('autor', 'Autor', { width: 'half' }, { default_value: 'Secretaria paroquial' }),
+      texto('resumo', 'Resumo', {
+        note: 'Uma ou duas frases, exibidas no cartão da notícia.',
+        options: { softLength: 160 },
+      }),
+    ]),
+    bloco('publicacao', 'Publicação', 'event_available', [
+      escolha('status', 'Situação', { rascunho: 'Rascunho', publicada: 'Publicada', arquivada: 'Arquivada' }, 'rascunho', {
+        note: 'Só "Publicada" aparece no site.',
+      }),
+      campo('data_publicacao', 'dateTime', 'Data e hora', {
+        interface: 'datetime',
+        width: 'half',
+        note: 'Vazio = agora. Uma data futura agenda a notícia.',
+      }),
+    ]),
+    bloco('capa', 'Foto de capa', 'image', [
+      foto('foto', 'Foto de capa'),
+      linha('foto_descricao', 'Descrição da foto', {
+        note: 'Lida em voz alta para pessoas cegas. Ex.: "Fiéis na procissão".',
+      }),
+    ]),
+    bloco('texto', 'Texto completo', 'notes', [
+      campo('texto', 'text', 'Texto', {
+        interface: 'input-rich-text-html',
+        required: true,
+        options: {
+          toolbar: [
+            'bold', 'italic', 'h2', 'h3', 'bullist', 'numlist', 'blockquote',
+            'customLink', 'customImage', 'removeformat', 'undo', 'redo', 'fullscreen',
+          ],
+        },
+      }),
+    ]),
     // Preenchido pelo sistema na primeira publicação; escondido para não quebrar links divulgados
     linha('slug', 'Endereço da página', { hidden: true, readonly: true }, { is_unique: true }),
   ]),
@@ -180,14 +210,18 @@ export const COLECOES = [
     display_template: '{{data}} · {{titulo}}',
     note: 'Natal, festa do padroeiro, tríduo... Some do site sozinha depois da data.',
   }, [
-    linha('titulo', 'Nome', { required: true }, { is_nullable: false }),
-    campo('data', 'date', 'Data', { interface: 'datetime', width: 'half', required: true }, { is_nullable: false }),
-    linha('local', 'Local', { width: 'half', note: 'Preencha só se não for na Igreja Matriz.' }),
-    horas(),
-    chave('substitui', 'Substitui as missas normais do dia', false, {
-      width: 'full',
-      note: 'Ligado, o site avisa sobre a mudança junto aos horários de missa.',
-    }),
+    bloco('quando', 'Celebração e horários', 'event', [
+      linha('titulo', 'Nome', { required: true }, { is_nullable: false }),
+      campo('data', 'date', 'Data', { interface: 'datetime', width: 'half', required: true }, { is_nullable: false }),
+      horas(),
+    ]),
+    bloco('missas', 'Local e missas do dia', 'church', [
+      linha('local', 'Local', { width: 'half', note: 'Preencha só se não for na Igreja Matriz.' }),
+      chave('substitui', 'Substitui as missas normais do dia', false, {
+        width: 'full',
+        note: 'Ligado, o site avisa sobre a mudança junto aos horários de missa.',
+      }),
+    ]),
   ]),
 
   colecao('banners', 'Banners', 'Banner', 'view_carousel', 'dia_a_dia', 3, {
@@ -195,26 +229,36 @@ export const COLECOES = [
     display_template: '{{titulo}}',
     note: 'Destaques no topo da página inicial. Arraste para mudar a ordem.',
   }, [
-    linha('titulo', 'Título', { required: true, options: { trim: true, softLength: 45 } }, { is_nullable: false }),
-    linha('etiqueta', 'Etiqueta', { width: 'half', note: 'Palavra curta acima do título. Ex.: Natal do Senhor.' }),
-    campo('ate', 'date', 'Mostrar até', { interface: 'datetime', width: 'half', note: 'Vazio = sem data para sair.' }),
-    texto('texto', 'Frase', { options: { softLength: 110 } }),
-    foto('foto', 'Imagem', { note: 'De preferência em pé (vertical).' }),
-    linha('botao_texto', 'Texto do botão', { width: 'half' }),
-    campo('botao_link', 'string', 'O botão leva para', {
-      interface: 'select-dropdown',
-      width: 'half',
-      note: 'Escolha a página ou cole um link.',
-      options: { choices: lista(PAGINAS), allowOther: true, allowNone: true },
-    }),
-    escolha('cartao', 'Cartão sobre a imagem', {
-      nenhum: 'Sem cartão',
-      missas: 'Horários de missa (automático)',
-      celebracoes: 'Celebrações especiais (automático)',
-      texto: 'Texto livre',
-    }, 'nenhum'),
-    linha('cartao_titulo', 'Título do cartão', { width: 'half', ...somenteSe({ cartao: { _neq: 'nenhum' } }) }),
-    texto('cartao_texto', 'Texto do cartão', somenteSe({ cartao: { _eq: 'texto' } })),
+    bloco('textos', 'Textos do banner', 'title', [
+      linha('titulo', 'Título', { required: true, options: { trim: true, softLength: 45 } }, { is_nullable: false }),
+      linha('etiqueta', 'Etiqueta', { width: 'half', note: 'Palavra curta acima do título. Ex.: Natal do Senhor.' }),
+      texto('texto', 'Frase', { options: { softLength: 110 } }),
+    ]),
+    bloco('imagem', 'Imagem', 'image', [
+      foto('foto', 'Imagem', { note: 'De preferência em pé (vertical).' }),
+    ]),
+    bloco('cartao', 'Cartão sobre a imagem', 'sticky_note_2', [
+      escolha('cartao', 'Cartão sobre a imagem', {
+        nenhum: 'Sem cartão',
+        missas: 'Horários de missa (automático)',
+        celebracoes: 'Celebrações especiais (automático)',
+        texto: 'Texto livre',
+      }, 'nenhum'),
+      linha('cartao_titulo', 'Título do cartão', { width: 'half', ...somenteSe({ cartao: { _neq: 'nenhum' } }) }),
+      texto('cartao_texto', 'Texto do cartão', somenteSe({ cartao: { _eq: 'texto' } })),
+    ]),
+    bloco('botao', 'Botão', 'ads_click', [
+      linha('botao_texto', 'Texto do botão', { width: 'half' }),
+      campo('botao_link', 'string', 'O botão leva para', {
+        interface: 'select-dropdown',
+        width: 'half',
+        note: 'Escolha a página ou cole um link.',
+        options: { choices: lista(PAGINAS), allowOther: true, allowNone: true },
+      }),
+    ]),
+    bloco('exibicao', 'Exibição', 'visibility', [
+      campo('ate', 'date', 'Mostrar até', { interface: 'datetime', width: 'half', note: 'Vazio = sem data para sair.' }),
+    ]),
     ordem,
   ]),
 
@@ -222,13 +266,21 @@ export const COLECOES = [
     ...ordenavel,
     display_template: '{{nome}}',
   }, [
-    linha('nome', 'Nome', { required: true, note: 'Sem a palavra "Comunidade". Ex.: Santa Helena.' }, { is_nullable: false, is_unique: true }),
-    linha('padroeiro', 'Padroeiro(a)', { width: 'half' }),
-    linha('festa_padroeiro', 'Festa do padroeiro', { width: 'half', note: 'Ex.: 18 de agosto.' }),
-    linha('endereco', 'Endereço', { note: 'Na Igreja Matriz, deixe vazio: vem de "Dados da paróquia".' }),
-    texto('descricao', 'Descrição', { options: { softLength: 300 } }),
-    foto('foto', 'Foto'),
-    chave('matriz', 'É a Igreja Matriz', false),
+    bloco('identificacao', 'Identificação', 'badge', [
+      linha('nome', 'Nome', { required: true, note: 'Sem a palavra "Comunidade". Ex.: Santa Helena.' }, { is_nullable: false, is_unique: true }),
+      chave('matriz', 'É a Igreja Matriz', false),
+    ]),
+    bloco('padroeiro', 'Padroeiro(a)', 'celebration', [
+      linha('padroeiro', 'Padroeiro(a)', { width: 'half' }),
+      linha('festa_padroeiro', 'Festa do padroeiro', { width: 'half', note: 'Ex.: 18 de agosto.' }),
+    ]),
+    bloco('endereco', 'Endereço', 'location_on', [
+      linha('endereco', 'Endereço', { note: 'Na Igreja Matriz, deixe vazio: vem de "Dados da paróquia".' }),
+    ]),
+    bloco('sobre', 'Foto e descrição', 'image', [
+      foto('foto', 'Foto'),
+      texto('descricao', 'Descrição', { options: { softLength: 300 } }),
+    ]),
     ordem,
   ]),
 
@@ -236,28 +288,34 @@ export const COLECOES = [
     display_template: '{{igreja.nome}} · {{tipo}} · {{dias}} · {{horas}}',
     note: 'Missas, confissões e orações da semana. Alimenta a página inicial, os banners e as comunidades.',
   }, [
-    escolha('tipo', 'Tipo', { missa: 'Missa', confissao: 'Confissão', outro: 'Outro momento' }, 'missa'),
-    campo('igreja', 'integer', 'Igreja', {
-      interface: 'select-dropdown-m2o',
-      special: ['m2o'],
-      display: 'related-values',
-      display_options: { template: '{{nome}}' },
-      options: { template: '{{nome}}' },
-      width: 'half',
-      required: true,
-    }),
-    linha('nome', 'Nome', { note: 'Ex.: Quarta de Adoração.', ...somenteSe({ tipo: { _eq: 'outro' } }) }),
-    campo('dias', 'json', 'Dias', {
-      interface: 'select-multiple-checkbox',
-      special: ['cast-json'],
-      display: 'labels',
-      display_options: { choices: lista(DIAS) },
-      required: true,
-      options: { choices: lista(DIAS), itemsShown: 7 },
-    }),
-    horas(),
-    escolha('frequencia', 'Quando acontece', { semana: 'Toda semana', ultima: 'Só na última semana do mês' }, 'semana'),
-    linha('observacao', 'Observação', { note: 'Preencha só se houver algo importante a avisar.' }),
+    bloco('igreja', 'O que e onde', 'church', [
+      escolha('tipo', 'Tipo', { missa: 'Missa', confissao: 'Confissão', outro: 'Outro momento' }, 'missa'),
+      campo('igreja', 'integer', 'Igreja', {
+        interface: 'select-dropdown-m2o',
+        special: ['m2o'],
+        display: 'related-values',
+        display_options: { template: '{{nome}}' },
+        options: { template: '{{nome}}' },
+        width: 'half',
+        required: true,
+      }),
+      linha('nome', 'Nome', { note: 'Ex.: Quarta de Adoração.', ...somenteSe({ tipo: { _eq: 'outro' } }) }),
+    ]),
+    bloco('quando', 'Dias e horários', 'schedule', [
+      campo('dias', 'json', 'Dias', {
+        interface: 'select-multiple-checkbox',
+        special: ['cast-json'],
+        display: 'labels',
+        display_options: { choices: lista(DIAS) },
+        required: true,
+        options: { choices: lista(DIAS), itemsShown: 7 },
+      }),
+      horas(),
+      escolha('frequencia', 'Quando acontece', { semana: 'Toda semana', ultima: 'Só na última semana do mês' }, 'semana'),
+    ]),
+    bloco('observacao', 'Observação', 'info', [
+      linha('observacao', 'Observação', { note: 'Preencha só se houver algo importante a avisar.' }),
+    ]),
   ]),
 
   {
@@ -272,21 +330,37 @@ export const COLECOES = [
     },
     fields: [
       id,
-      linha('nome', 'Nome da paróquia', { required: true }),
-      linha('arquidiocese', 'Arquidiocese', { width: 'half' }),
-      linha('forania', 'Forania', { width: 'half' }),
-      linha('telefone', 'Telefone da secretaria', { width: 'half', required: true }),
-      linha('whatsapp', 'WhatsApp', { width: 'half', note: 'Com DDD. Recebe os pedidos de oração; vazio, o formulário some do site.' }),
-      linha('cnpj', 'CNPJ', { width: 'half' }),
-      linha('endereco', 'Endereço', { width: 'half', required: true }),
-      linha('bairro', 'Bairro e cidade', { width: 'half' }),
-      linha('instagram', 'Instagram', { width: 'half', note: 'Só o nome do perfil, sem @.' }),
-      linha('youtube', 'Canal do YouTube', { width: 'half', note: 'Link completo. Vazio, o ícone some do site.' }),
-      linha('mapa', 'Link do Google Maps'),
-      foto('foto', 'Foto da Igreja Matriz', { note: 'Usada no bloco e na página de História.' }),
-      texto('historia', 'História', { note: 'Separe os parágrafos com uma linha em branco. Os dois primeiros aparecem na página inicial.' }),
-      foto('pix_qr', 'QR Code do PIX', { width: 'half' }),
-      linha('pix_favorecido', 'Favorecido do PIX', { width: 'half' }),
+      ...bloco('identificacao', 'Identificação', 'badge', [
+        linha('nome', 'Nome da paróquia', { required: true }),
+        linha('arquidiocese', 'Arquidiocese', { width: 'half' }),
+        linha('forania', 'Forania', { width: 'half' }),
+        linha('cnpj', 'CNPJ', { width: 'half' }),
+      ]),
+      ...bloco('contato', 'Contato da secretaria', 'call', [
+        linha('telefone', 'Telefone da secretaria', { width: 'half', required: true }),
+        linha('whatsapp', 'WhatsApp', { width: 'half', note: 'Com DDD. Recebe os pedidos de oração; vazio, o formulário some do site.' }),
+      ]),
+      ...bloco('endereco', 'Endereço', 'location_on', [
+        linha('endereco', 'Endereço', { width: 'half', required: true }),
+        linha('bairro', 'Bairro e cidade', { width: 'half' }),
+        linha('mapa', 'Link do Google Maps'),
+      ]),
+      ...bloco('redes', 'Redes sociais', 'share', [
+        rede('instagram', 'Link do Instagram', 'https://www.instagram.com/nomedoperfil'),
+        rede('youtube', 'Link do YouTube', 'https://www.youtube.com/@nomedocanal'),
+      ]),
+      ...bloco('dizimo', 'Dízimo e PIX', 'volunteer_activism', [
+        linha('chave_pix', 'Chave PIX', {
+          width: 'half',
+          note: 'CNPJ, e-mail, telefone ou chave aleatória. Aparece no site com um botão de copiar.',
+        }),
+        linha('pix_favorecido', 'Favorecido', { width: 'half', note: 'O nome que aparece no banco ao pagar.' }),
+        foto('pix_qr', 'QR Code do PIX'),
+      ]),
+      ...bloco('historia', 'Foto e história', 'menu_book', [
+        foto('foto', 'Foto da Igreja Matriz', { note: 'Usada no bloco e na página de História.' }),
+        texto('historia', 'História', { note: 'Separe os parágrafos com uma linha em branco. Os dois primeiros aparecem na página inicial.' }),
+      ]),
     ],
   },
 
@@ -294,11 +368,15 @@ export const COLECOES = [
     ...ordenavel,
     display_template: '{{titulo}}',
   }, [
-    linha('titulo', 'Nome', { required: true }, { is_nullable: false }),
-    texto('resumo', 'Resumo', { required: true, options: { softLength: 140 } }),
-    texto('documentos', 'Documentos necessários', { note: 'Um por linha.' }),
-    texto('passos', 'Como solicitar', { note: 'Um passo por linha, na ordem.' }),
-    texto('observacao', 'Observação'),
+    bloco('apresentacao', 'Apresentação', 'water_drop', [
+      linha('titulo', 'Nome', { required: true }, { is_nullable: false }),
+      texto('resumo', 'Resumo', { required: true, options: { softLength: 140 } }),
+    ]),
+    bloco('solicitar', 'Como solicitar', 'checklist', [
+      texto('documentos', 'Documentos necessários', { note: 'Um por linha.' }),
+      texto('passos', 'Como solicitar', { note: 'Um passo por linha, na ordem.' }),
+      texto('observacao', 'Observação'),
+    ]),
     ordem,
   ]),
 
@@ -306,20 +384,28 @@ export const COLECOES = [
     ...ordenavel,
     display_template: '{{nome}}',
   }, [
-    linha('nome', 'Nome', { required: true }, { is_nullable: false }),
-    texto('descricao', 'Descrição', { required: true, options: { softLength: 200 } }),
-    linha('coordenacao', 'Coordenação', { width: 'half' }),
-    linha('encontros', 'Encontros', { width: 'half', note: 'Ex.: sábados, às 16h.' }),
-    linha('local', 'Local', { width: 'half' }),
-    campo('icone', 'string', 'Ícone', {
-      interface: 'select-dropdown',
-      width: 'half',
-      note: 'Aparece quando não há foto.',
-      options: { choices: lista(ICONES) },
-    }, { default_value: 'mdi-hands-pray' }),
-    foto('foto', 'Foto'),
-    chave('destaque', 'Destacar no topo da página', false),
-    chave('visivel', 'Mostrar no site', true),
+    bloco('apresentacao', 'Apresentação', 'diversity_3', [
+      linha('nome', 'Nome', { required: true }, { is_nullable: false }),
+      texto('descricao', 'Descrição', { required: true, options: { softLength: 200 } }),
+    ]),
+    bloco('encontros', 'Coordenação e encontros', 'groups', [
+      linha('coordenacao', 'Coordenação', { width: 'half' }),
+      linha('encontros', 'Encontros', { width: 'half', note: 'Ex.: sábados, às 16h.' }),
+      linha('local', 'Local', { width: 'half' }),
+    ]),
+    bloco('imagem', 'Foto ou ícone', 'image', [
+      foto('foto', 'Foto'),
+      campo('icone', 'string', 'Ícone', {
+        interface: 'select-dropdown',
+        width: 'half',
+        note: 'Aparece quando não há foto.',
+        options: { choices: lista(ICONES) },
+      }, { default_value: 'mdi-hands-pray' }),
+    ]),
+    bloco('exibicao', 'Exibição no site', 'visibility', [
+      chave('visivel', 'Mostrar no site', true),
+      chave('destaque', 'Destacar no topo da página', false),
+    ]),
     ordem,
   ]),
 
@@ -327,14 +413,20 @@ export const COLECOES = [
     ...ordenavel,
     display_template: '{{nome}}',
   }, [
-    linha('nome', 'Nome', { required: true, note: 'Com o título. Ex.: Pe. José da Silva.' }, { is_nullable: false }),
-    linha('apelido', 'Também conhecido como', { width: 'half' }),
-    chave('atual', 'É o pároco atual', false),
-    campo('ano_inicio', 'integer', 'Ano em que chegou', { width: 'half' }),
-    campo('ano_fim', 'integer', 'Ano em que saiu', { width: 'half', ...somenteSe({ atual: { _neq: true } }) }),
-    foto('foto', 'Foto'),
-    texto('biografia', 'Biografia', { note: 'Separe os parágrafos com uma linha em branco.' }),
-    texto('frase', 'Frase marcante'),
+    bloco('identificacao', 'Identificação', 'person', [
+      linha('nome', 'Nome', { required: true, note: 'Com o título. Ex.: Pe. José da Silva.' }, { is_nullable: false }),
+      linha('apelido', 'Também conhecido como', { width: 'half' }),
+      foto('foto', 'Foto'),
+    ]),
+    bloco('periodo', 'Período na paróquia', 'date_range', [
+      chave('atual', 'É o pároco atual', false),
+      campo('ano_inicio', 'integer', 'Ano em que chegou', { width: 'half' }),
+      campo('ano_fim', 'integer', 'Ano em que saiu', { width: 'half', ...somenteSe({ atual: { _neq: true } }) }),
+    ]),
+    bloco('sobre', 'Biografia', 'menu_book', [
+      texto('biografia', 'Biografia', { note: 'Separe os parágrafos com uma linha em branco.' }),
+      texto('frase', 'Frase marcante'),
+    ]),
     ordem,
   ]),
 
@@ -343,9 +435,11 @@ export const COLECOES = [
     display_template: '{{ano}} · {{titulo}}',
     note: 'Marcos da história, exibidos na página História.',
   }, [
-    linha('ano', 'Ano', { width: 'half' }),
-    linha('titulo', 'Título', { width: 'half', required: true }, { is_nullable: false }),
-    texto('descricao', 'Descrição'),
+    bloco('marco', 'Marco da história', 'timeline', [
+      linha('ano', 'Ano', { width: 'half' }),
+      linha('titulo', 'Título', { width: 'half', required: true }, { is_nullable: false }),
+      texto('descricao', 'Descrição'),
+    ]),
     ordem,
   ]),
 
@@ -354,14 +448,18 @@ export const COLECOES = [
     display_template: '{{nome}}',
     note: 'Título e texto de cada parte do site. Aqui também se mostra ou esconde uma seção.',
   }, [
-    linha('nome', 'Seção', { readonly: true, width: 'half' }, { is_nullable: false }),
-    chave('visivel', 'Mostrar no site', true, { note: 'Desligado, some também do menu.' }),
-    linha('titulo', 'Título', { required: true }, { is_nullable: false }),
-    texto('texto', 'Texto', { note: 'Separe os parágrafos com uma linha em branco.' }),
-    texto('versiculo', 'Versículo', {
-      note: 'Com a referência no fim, entre parênteses. Ex.: Deus é amor. (1Jo 4,8)',
-      ...somenteSe({ chave: { _in: ['dizimo', 'historia'] } }),
-    }),
+    bloco('secao', 'Seção', 'visibility', [
+      linha('nome', 'Seção', { readonly: true, width: 'half' }, { is_nullable: false }),
+      chave('visivel', 'Mostrar no site', true, { note: 'Desligado, some também do menu.' }),
+    ]),
+    bloco('textos', 'Textos', 'notes', [
+      linha('titulo', 'Título', { required: true }, { is_nullable: false }),
+      texto('texto', 'Texto', { note: 'Separe os parágrafos com uma linha em branco.' }),
+      texto('versiculo', 'Versículo', {
+        note: 'Com a referência no fim, entre parênteses. Ex.: Deus é amor. (1Jo 4,8)',
+        ...somenteSe({ chave: { _in: ['dizimo', 'historia'] } }),
+      }),
+    ]),
     // Liga o registro à parte certa do site; não muda
     linha('chave', 'Chave', { hidden: true, readonly: true }, { is_nullable: false, is_unique: true }),
     ordem,

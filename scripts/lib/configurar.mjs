@@ -96,6 +96,14 @@ async function atualizarAparencia(config, colecao, inicial) {
   if (meta.singleton && Object.keys(valores).length) {
     await api(config, `/items/${collection}`, { method: 'PATCH', body: valores })
   }
+  // O Instagram era só o nome do perfil; agora o campo guarda o link
+  if (collection === 'paroquia') {
+    const { instagram } = await api(config, '/items/paroquia?fields=instagram')
+    if (/^@?[\w.]+$/.test(instagram || '')) {
+      const link = `https://www.instagram.com/${instagram.replace('@', '')}`
+      await api(config, '/items/paroquia', { method: 'PATCH', body: { instagram: link } })
+    }
+  }
   // Campo que saiu do desenho some do formulário, mas o dado é preservado
   for (const campo of existentes.keys()) {
     if (!fields.some((f) => f.field === campo)) {
