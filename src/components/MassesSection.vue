@@ -1,6 +1,6 @@
 <script setup>
 import { avisos, confissoes, ehHoje, momentosMensais, semanaDaMatriz } from '../data/agenda'
-import { comunidades, contact } from '../data/site'
+import { comunidades, contact, horariosTexto } from '../data/site'
 
 const outrasIgrejas = comunidades.filter((c) => !c.matriz && c.missas.length)
 </script>
@@ -8,8 +8,8 @@ const outrasIgrejas = comunidades.filter((c) => !c.matriz && c.missas.length)
 <template>
   <section id="horarios" class="section masses">
     <div class="container">
-      <h2 class="section-title">Horários de Missa</h2>
-      <p class="section-lead">Na Igreja Matriz e nas comunidades da paróquia.</p>
+      <h2 class="section-title">{{ horariosTexto.title }}</h2>
+      <p class="section-lead">{{ horariosTexto.lead }}</p>
 
       <p
         v-for="aviso in avisos"

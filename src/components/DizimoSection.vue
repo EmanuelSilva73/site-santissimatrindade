@@ -18,10 +18,10 @@ const base = import.meta.env.BASE_URL
       <v-row align="start">
         <v-col cols="12" md="6">
           <h2 class="section-title">{{ dizimo.title }}</h2>
-          <p class="dizimo-text">{{ dizimo.text }}</p>
-          <blockquote class="dizimo-quote">
-            <p>“{{ dizimo.quote }}”</p>
-            <cite>{{ dizimo.quote_ref }}</cite>
+          <p v-for="p in dizimo.text" :key="p" class="dizimo-text">{{ p }}</p>
+          <blockquote v-if="dizimo.quote" class="dizimo-quote">
+            <p>“{{ dizimo.quote.texto }}”</p>
+            <cite v-if="dizimo.quote.fonte">{{ dizimo.quote.fonte }}</cite>
           </blockquote>
         </v-col>
 
@@ -53,7 +53,6 @@ const base = import.meta.env.BASE_URL
             <p v-if="dizimo.pix_favorecido" class="pix-card__favorecido">
               Favorecido: <strong>{{ dizimo.pix_favorecido }}</strong>
             </p>
-            <p class="pix-card__note">Para ser dizimista, preencha a ficha na secretaria.</p>
           </div>
         </v-col>
       </v-row>

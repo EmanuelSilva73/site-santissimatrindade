@@ -272,7 +272,11 @@ export const COLECOES = [
     },
     fields: [
       id,
+      linha('nome', 'Nome da paróquia', { required: true }),
+      linha('arquidiocese', 'Arquidiocese', { width: 'half' }),
+      linha('forania', 'Forania', { width: 'half' }),
       linha('telefone', 'Telefone da secretaria', { width: 'half', required: true }),
+      linha('whatsapp', 'WhatsApp', { width: 'half', note: 'Com DDD. Recebe os pedidos de oração; vazio, o formulário some do site.' }),
       linha('cnpj', 'CNPJ', { width: 'half' }),
       linha('endereco', 'Endereço', { width: 'half', required: true }),
       linha('bairro', 'Bairro e cidade', { width: 'half' }),
@@ -281,7 +285,6 @@ export const COLECOES = [
       linha('mapa', 'Link do Google Maps'),
       foto('foto', 'Foto da Igreja Matriz', { note: 'Usada no bloco e na página de História.' }),
       texto('historia', 'História', { note: 'Separe os parágrafos com uma linha em branco. Os dois primeiros aparecem na página inicial.' }),
-      texto('dizimo_texto', 'Texto do dízimo'),
       foto('pix_qr', 'QR Code do PIX', { width: 'half' }),
       linha('pix_favorecido', 'Favorecido do PIX', { width: 'half' }),
     ],
@@ -345,6 +348,24 @@ export const COLECOES = [
     texto('descricao', 'Descrição'),
     ordem,
   ]),
+
+  colecao('secoes', 'Seções do site', 'Seção', 'web', 'a_paroquia', 7, {
+    ...ordenavel,
+    display_template: '{{nome}}',
+    note: 'Título e texto de cada parte do site. Aqui também se mostra ou esconde uma seção.',
+  }, [
+    linha('nome', 'Seção', { readonly: true, width: 'half' }, { is_nullable: false }),
+    chave('visivel', 'Mostrar no site', true, { note: 'Desligado, some também do menu.' }),
+    linha('titulo', 'Título', { required: true }, { is_nullable: false }),
+    texto('texto', 'Texto', { note: 'Separe os parágrafos com uma linha em branco.' }),
+    texto('versiculo', 'Versículo', {
+      note: 'Com a referência no fim, entre parênteses. Ex.: Deus é amor. (1Jo 4,8)',
+      ...somenteSe({ chave: { _in: ['dizimo', 'historia'] } }),
+    }),
+    // Liga o registro à parte certa do site; não muda
+    linha('chave', 'Chave', { hidden: true, readonly: true }, { is_nullable: false, is_unique: true }),
+    ordem,
+  ]),
 ]
 
 /** Campos que apontam para outra coleção ou para a biblioteca de arquivos. */
@@ -372,6 +393,7 @@ export const COLUNAS = {
   sacramentos: [['titulo', 240], ['resumo', 480]],
   pastorais: [['nome', 340], ['encontros', 260], ['destaque', 120], ['visivel', 120]],
   parocos: [['nome', 360], ['atual', 120], ['ano_inicio', 120], ['ano_fim', 120]],
+  secoes: [['nome', 220], ['titulo', 340], ['visivel', 140]],
   linha_do_tempo: [['ano', 120], ['titulo', 380], ['descricao', 400]],
 }
 /** Ordem inicial das listas que não são arrastáveis. */

@@ -32,8 +32,8 @@ const contatos = [
       <div class="footer-brand">
         <AppLogo size="footer" />
         <p class="footer-brand__name">{{ site.name }}</p>
-        <p class="footer-brand__meta">{{ site.archdiocese }}</p>
-        <p class="footer-brand__meta">{{ site.forania }}</p>
+        <p v-if="site.archdiocese" class="footer-brand__meta">{{ site.archdiocese }}</p>
+        <p v-if="site.forania" class="footer-brand__meta">{{ site.forania }}</p>
 
         <ul class="footer-contact">
           <li v-for="c in contatos" :key="c.key" class="footer-contact__item">

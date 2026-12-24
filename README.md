@@ -83,6 +83,7 @@ No Linux: `git clone`, `bun install` e `bun run painel`.
 | A paróquia | Dados da paróquia | Telefone, endereço, redes, história, dízimo e PIX |
 | | Igrejas e comunidades | Matriz e comunidades |
 | | Sacramentos, Pastorais, Párocos, Linha do tempo | Páginas institucionais |
+| | Seções do site | Título e texto de cada seção, e o botão de mostrar ou esconder |
 
 Campo vazio não aparece no site: não escreva "a confirmar". O desenho das coleções está em
 `scripts/lib/colecoes.mjs`; ao abrir o painel, o que faltar é criado, sem mexer no conteúdo.

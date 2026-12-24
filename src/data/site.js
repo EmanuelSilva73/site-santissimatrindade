@@ -8,14 +8,35 @@ import { missasDe, nomeDasHoras, semanaDaMatriz } from './agenda'
  * O que muda (textos, fotos, horários, contatos) vem do painel, em ./conteudo/*.json, gerados
  * por "bun run painel". Não edite esses arquivos à mão. Aqui ficam só rótulos e menus.
  */
-const { paroquia } = conteudo
+const { paroquia, secoes } = conteudo
+
+/** O pedido de oração segue pelo WhatsApp da paróquia; sem número, a seção não aparece. */
+const visivel = (chave) => secoes[chave].visivel && (chave !== 'pedido' || !!paroquia.whatsapp)
+export const mostrar = Object.fromEntries(Object.keys(secoes).map((c) => [c, visivel(c)]))
+const textoDe = (chave) => secoes[chave].texto.join(' ')
+
+/** Página ou bloco de cada link interno, para tirar do menu o que está escondido. */
+const SECAO_DO_LINK = {
+  '/historia': 'historia',
+  '/paroco': 'parocos',
+  '/pastorais': 'pastorais',
+  '/comunidades': 'comunidades',
+  '/noticias': 'noticias',
+  '/pedido-de-oracoes': 'pedido',
+  '/#horarios': 'horarios',
+  '/#contato': 'contato',
+  '/#dizimo': 'dizimo',
+  '/#sacramentos': 'sacramentos',
+  '/#celebracoes': 'celebracoes',
+}
+export const linkVisivel = (href) => mostrar[SECAO_DO_LINK[href]] ?? true
 
 export const site = {
-  name: 'Paróquia Santíssima Trindade',
-  archdiocese: 'Arquidiocese de Teresina',
-  forania: 'Forania Norte I',
+  name: paroquia.nome,
+  archdiocese: paroquia.arquidiocese,
+  forania: paroquia.forania,
   city: 'Teresina',
-  copyright: `© ${new Date().getFullYear()} Paróquia Santíssima Trindade, Teresina – PI`,
+  copyright: `© ${new Date().getFullYear()} ${paroquia.nome}, Teresina – PI`,
 }
 
 /**
@@ -23,7 +44,7 @@ export const site = {
  * grupo expansível no mobile). O logo já leva para o início.
  * Submenu "A Paróquia": /historia, /paroco, /pastorais e /comunidades.
  */
-export const navLinks = [
+const menu = [
   {
     id: 'a-paroquia',
     label: 'A Paróquia',
@@ -46,9 +67,13 @@ export const navLinks = [
   { id: 'dizimo', label: 'Dízimo', href: '/#dizimo', highlight: true },
 ]
 
+export const navLinks = menu
+  .map((l) => (l.children ? { ...l, children: l.children.filter((c) => linkVisivel(c.href)) } : l))
+  .filter((l) => (l.children ? l.children.length : linkVisivel(l.href)))
+
 export const news = {
-  title: 'Notícias e Avisos',
-  lead: 'O que está acontecendo na paróquia.',
+  title: secoes.noticias.titulo,
+  lead: textoDe('noticias'),
   view_all: { label: 'Ver todas as notícias', to: '/noticias' },
   per_page: 12,
   homepage_count: 4,
@@ -80,7 +105,7 @@ export function getRecentNews(excludeSlug, limit = 5) {
 }
 
 export const contact = {
-  title: 'Como Chegar',
+  title: secoes.contato.titulo,
   matriz_title: 'Igreja Matriz',
   address_lines: [paroquia.endereco, paroquia.bairro].filter(Boolean),
   maps_url:
@@ -89,16 +114,16 @@ export const contact = {
   cnpj: paroquia.cnpj,
   phone: paroquia.telefone,
   phone_href: `tel:+55${paroquia.telefone.replace(/\D/g, '')}`,
+  whatsapp_url: paroquia.whatsapp && `https://wa.me/55${paroquia.whatsapp}`,
   instagram: paroquia.instagram && `@${paroquia.instagram}`,
   instagram_url: paroquia.instagram && `https://www.instagram.com/${paroquia.instagram}`,
   youtube_url: paroquia.youtube,
 }
 
 export const dizimo = {
-  title: 'Dízimo e Ofertas',
-  text: paroquia.dizimo_texto,
-  quote: 'Deus ama quem dá com alegria.',
-  quote_ref: '2Cor 9,7',
+  title: secoes.dizimo.titulo,
+  text: secoes.dizimo.texto,
+  quote: secoes.dizimo.versiculo,
   pix_qr: paroquia.pix_qr,
   pix_favorecido: paroquia.pix_favorecido,
 }
@@ -115,8 +140,8 @@ const ICONES_SACRAMENTOS = {
 const semAcento = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
 export const sacraments = {
-  title: 'Sacramentos',
-  lead: 'Para pedir um sacramento, comece pela secretaria. A equipe explica a preparação e os documentos.',
+  title: secoes.sacramentos.titulo,
+  lead: textoDe('sacramentos'),
   more_label: 'Mais Informações',
   docs_title: 'Documentação Necessária',
   steps_title: 'Como Solicitar na Secretaria',
@@ -145,26 +170,22 @@ const comunidadesEmTexto = conteudo.comunidades
 
 /** Página /historia e bloco "Nossa História" da página inicial. */
 export const historyPage = {
-  title: 'Nossa História',
-  resumo: 'A caminhada de fé da Paróquia Santíssima Trindade na zona Norte de Teresina.',
+  title: secoes.historia.titulo,
+  resumo: textoDe('historia'),
   breadcrumb_parent: 'A Paróquia',
   hero_icon: 'mdi-church-outline',
   photo: paroquia.foto,
   photo_label: 'Foto da Igreja Matriz',
   body: paroquia.historia,
-  quote: {
-    text: 'Ide, pois, e fazei discípulos de todas as nações, batizando-os em nome do Pai, do Filho e do Espírito Santo.',
-    source: 'Mt 28,19',
-  },
+  quote: secoes.historia.versiculo,
   timeline_title: 'Linha do Tempo',
   timeline_lead: 'Principais marcos da caminhada da paróquia.',
   timeline: conteudo.linha_do_tempo,
 }
 
 export const parocosPage = {
-  title: 'Nossos Párocos',
-  resumo:
-    'Conheça os sacerdotes que conduziram e conduzem a caminhada de fé da Paróquia Santíssima Trindade.',
+  title: secoes.parocos.titulo,
+  resumo: textoDe('parocos'),
   breadcrumb_parent: 'A Paróquia',
   breadcrumb_label: 'Párocos',
   hero_icon: 'mdi-account-tie',
@@ -177,9 +198,8 @@ export const parocos = conteudo.parocos
 export const parocoAtual = parocos.find((p) => p.atual)
 
 export const pastoraisPage = {
-  title: 'Pastorais e Movimentos',
-  resumo:
-    'Conheça as pastorais e os movimentos que animam a vida da Paróquia Santíssima Trindade e descubra onde você pode servir.',
+  title: secoes.pastorais.titulo,
+  resumo: textoDe('pastorais'),
   breadcrumb_parent: 'A Paróquia',
   breadcrumb_label: 'Pastorais',
   hero_icon: 'mdi-hands-pray',
@@ -198,41 +218,19 @@ const slug = (t) => semAcento(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '
 
 export const pastorais = conteudo.pastorais.map((p) => ({ ...p, slug: slug(p.nome) }))
 
-/** Página /pedido-de-oracoes. */
+/** Página /pedido-de-oracoes e bloco da página inicial. */
 export const pedidoOracaoPage = {
-  title: 'Pedido de Oração',
-  resumo:
-    'Envie sua intenção de oração. A comunidade da Paróquia Santíssima Trindade reza pelos pedidos recebidos.',
+  title: secoes.pedido.titulo,
+  resumo: textoDe('pedido'),
   breadcrumb_label: 'Pedido de Oração',
   hero_icon: 'mdi-hands-pray',
-  form_title: 'Sua Intenção',
-  form_lead: 'Escreva seu pedido abaixo. O nome é opcional.',
-  name_label: 'Nome (opcional)',
-  name_placeholder: 'Seu nome',
-  request_label: 'Pedido / intenção',
-  request_placeholder: 'Escreva aqui a sua intenção de oração',
-  request_required_message: 'Escreva o seu pedido de oração.',
-  anonymous_label: 'Desejo que meu pedido seja anônimo',
-  submit_label: 'Enviar Pedido',
-  success_title: 'Pedido Recebido',
-  success_message: 'Seu pedido foi recebido. Rezaremos por sua intenção.',
-  new_request_label: 'Enviar Outro Pedido',
-}
-
-export const prayerRequest = {
-  title: 'Pedido de Oração',
-  lead: 'Escreva sua intenção. A comunidade reza por ela nas missas da semana.',
-  name_label: 'Seu nome (opcional)',
-  request_label: 'Seu pedido',
-  request_placeholder: 'Escreva aqui a sua intenção',
-  checkbox_label: 'Pode ser lido durante a missa',
-  submit_label: 'Enviar pedido',
-  success_message: 'Pedido enviado. A comunidade vai rezar por esta intenção.',
 }
 
 export const comunidadesPage = {
-  title: 'Nossas Comunidades',
-  resumo: `A Paróquia Santíssima Trindade reúne a Igreja Matriz e ${comunidadesEmTexto}.`,
+  title: secoes.comunidades.titulo,
+  resumo:
+    textoDe('comunidades') ||
+    `A ${paroquia.nome} reúne a Igreja Matriz e ${comunidadesEmTexto}.`,
   breadcrumb_parent: 'A Paróquia',
   breadcrumb_label: 'Comunidades',
   hero_icon: 'mdi-home-group',
@@ -271,10 +269,15 @@ export const comunidades = [...conteudo.comunidades]
       .join('; '),
   }))
 
+const colunasDoRodape = (colunas) =>
+  colunas
+    .map((c) => ({ ...c, links: c.links.filter((l) => linkVisivel(l.href)) }))
+    .filter((c) => c.links.length)
+
 export const footer = {
   credito_label: 'Desenvolvido por:',
   credito_nome: 'Delta.Io',
-  columns: [
+  columns: colunasDoRodape([
     {
       id: 'paroquia',
       title: 'A Paróquia',
@@ -301,5 +304,9 @@ export const footer = {
         { label: 'Pedido de Oração', href: '/pedido-de-oracoes' },
       ],
     },
-  ],
+  ]),
 }
+
+/** Textos dos blocos que não têm página própria. */
+export const horariosTexto = { title: secoes.horarios.titulo, lead: textoDe('horarios') }
+export const celebracoesTexto = { title: secoes.celebracoes.titulo, lead: textoDe('celebracoes') }

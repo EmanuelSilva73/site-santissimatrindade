@@ -48,8 +48,8 @@ const breadcrumbs = [
           <template v-for="(paragraph, i) in page.body" :key="i">
             <p>{{ paragraph }}</p>
             <blockquote v-if="page.quote && i === 1" class="historia-quote">
-              <p>“{{ page.quote.text }}”</p>
-              <cite>{{ page.quote.source }}</cite>
+              <p>“{{ page.quote.texto }}”</p>
+              <cite v-if="page.quote.fonte">{{ page.quote.fonte }}</cite>
             </blockquote>
           </template>
         </div>

@@ -1,72 +1,23 @@
 <script setup>
-import { ref } from 'vue'
-import { comunidades, contact, prayerRequest, site } from '../data/site'
+import { comunidades, contact, mostrar, pedidoOracaoPage, site } from '../data/site'
+import PrayerForm from './PrayerForm.vue'
 
 const outrasIgrejas = comunidades.filter((c) => !c.matriz)
-
-const name = ref('')
-const request = ref('')
-const canRead = ref(false)
-const snackbar = ref(false)
-
-function submit() {
-  if (!request.value.trim()) return
-  snackbar.value = true
-  name.value = ''
-  request.value = ''
-  canRead.value = false
-}
 </script>
 
 <template>
   <section id="contato" class="section contact">
     <div class="container">
       <v-row>
-        <v-col cols="12" md="6">
+        <v-col v-if="mostrar.pedido" cols="12" md="6">
           <div class="panel card-surface">
-            <h2 class="panel-title">{{ prayerRequest.title }}</h2>
-            <p class="panel-lead">{{ prayerRequest.lead }}</p>
-
-            <form class="prayer-form" @submit.prevent="submit">
-              <label class="field">
-                <span class="field__label">{{ prayerRequest.name_label }}</span>
-                <v-text-field
-                  v-model="name"
-                  :placeholder="prayerRequest.name_label"
-                  autocomplete="name"
-                />
-              </label>
-
-              <label class="field">
-                <span class="field__label">{{ prayerRequest.request_label }}</span>
-                <v-textarea
-                  v-model="request"
-                  :placeholder="prayerRequest.request_placeholder"
-                  rows="5"
-                  required
-                />
-              </label>
-
-              <v-checkbox
-                v-model="canRead"
-                :label="prayerRequest.checkbox_label"
-                color="maroon"
-              />
-
-              <v-btn
-                class="btn-primary"
-                type="submit"
-                variant="flat"
-                size="large"
-                :disabled="!request.trim()"
-              >
-                {{ prayerRequest.submit_label }}
-              </v-btn>
-            </form>
+            <h2 class="panel-title">{{ pedidoOracaoPage.title }}</h2>
+            <p class="panel-lead">{{ pedidoOracaoPage.resumo }}</p>
+            <PrayerForm />
           </div>
         </v-col>
 
-        <v-col cols="12" md="6">
+        <v-col v-if="mostrar.contato" cols="12" :md="mostrar.pedido ? 6 : 12">
           <div class="panel card-surface">
             <h2 class="panel-title">{{ contact.title }}</h2>
 
@@ -130,6 +81,18 @@ function submit() {
               >
                 Ligar para a secretaria
               </v-btn>
+              <v-btn
+                v-if="contact.whatsapp_url"
+                class="btn-outline"
+                variant="outlined"
+                size="large"
+                prepend-icon="mdi-whatsapp"
+                :href="contact.whatsapp_url"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                WhatsApp
+              </v-btn>
             </div>
 
             <h3 class="contact-sub contact-sub--gold">Comunidades</h3>
@@ -145,9 +108,6 @@ function submit() {
       </v-row>
     </div>
 
-    <v-snackbar v-model="snackbar" :timeout="3200" color="success" location="bottom">
-      {{ prayerRequest.success_message }}
-    </v-snackbar>
   </section>
 </template>
 
@@ -173,24 +133,6 @@ function submit() {
   margin: 0 0 22px;
   color: var(--parish-muted);
   line-height: 1.55;
-}
-
-.prayer-form {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.field__label {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--parish-navy);
 }
 
 .map-placeholder {

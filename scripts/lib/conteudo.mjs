@@ -1,19 +1,44 @@
 // Lê do painel tudo o que não é notícia e devolve os dados que o site usa (site.json).
-import { api } from './config.mjs'
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+import { PASTA_DIRECTUS, api } from './config.mjs'
 import { DIAS } from './colecoes.mjs'
 
 const SEMANA = Object.keys(DIAS)
 const paragrafos = (t) => (t || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
 const linhas = (t) => (t || '').split('\n').map((p) => p.trim()).filter(Boolean)
 const linkSeguro = (l) => (/^(\/|https?:\/\/|tel:|mailto:)/i.test(l || '') ? l : '')
+/** "Deus é amor. (1Jo 4,8)" → { texto, fonte } */
+function versiculo(t) {
+  if (!t?.trim()) return null
+  const [, frase, fonte] = t.trim().match(/^(.*?)\s*\(([^()]*)\)$/s) || [null, t.trim(), '']
+  return { texto: frase.replace(/^["“]|["”]$/g, ''), fonte }
+}
+
+/** Seções apagadas por engano no painel voltam com o texto inicial. */
+function montarSecoes(doPainel) {
+  const iniciais = JSON.parse(
+    readFileSync(path.join(PASTA_DIRECTUS, 'inicial', 'conteudo.json'), 'utf8'),
+  ).secoes
+  return Object.fromEntries(
+    iniciais.map((inicial) => {
+      const s = doPainel.find((x) => x.chave === inicial.chave) || { ...inicial, visivel: true }
+      return [
+        inicial.chave,
+        { titulo: s.titulo, texto: paragrafos(s.texto), versiculo: versiculo(s.versiculo), visivel: !!s.visivel },
+      ]
+    }),
+  )
+}
+
 /** Itens novos ainda sem ordem vão para o fim. */
 const emOrdem = (a, b) => (a.ordem ?? Infinity) - (b.ordem ?? Infinity) || a.id - b.id
 
 export async function lerConteudo(config, baixarFoto) {
   const ler = (colecao) => api(config, `/items/${colecao}?limit=-1&fields=*`)
-  const [paroquia, comunidades, horarios, celebracoes, banners, sacramentos, pastorais, parocos, marcos] =
+  const [paroquia, comunidades, horarios, celebracoes, banners, sacramentos, pastorais, parocos, marcos, secoes] =
     await Promise.all(
-      ['paroquia', 'comunidades', 'horarios', 'celebracoes', 'banners', 'sacramentos', 'pastorais', 'parocos', 'linha_do_tempo'].map(ler),
+      ['paroquia', 'comunidades', 'horarios', 'celebracoes', 'banners', 'sacramentos', 'pastorais', 'parocos', 'linha_do_tempo', 'secoes'].map(ler),
     )
   for (const lista of [comunidades, banners, sacramentos, pastorais, parocos, marcos]) lista.sort(emOrdem)
 
@@ -31,7 +56,11 @@ export async function lerConteudo(config, baixarFoto) {
 
   return {
     paroquia: {
+      nome: paroquia.nome || 'Paróquia Santíssima Trindade',
+      arquidiocese: paroquia.arquidiocese || '',
+      forania: paroquia.forania || '',
       telefone: paroquia.telefone,
+      whatsapp: (paroquia.whatsapp || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, ''),
       cnpj: paroquia.cnpj || '',
       endereco: paroquia.endereco,
       bairro: paroquia.bairro || '',
@@ -39,11 +68,11 @@ export async function lerConteudo(config, baixarFoto) {
       instagram: (paroquia.instagram || '').replace(/^.*instagram\.com\//i, '').replace(/^@|[/?].*$/g, ''),
       youtube: linkSeguro(paroquia.youtube),
       historia: paragrafos(paroquia.historia),
-      dizimo_texto: paroquia.dizimo_texto || '',
       pix_favorecido: paroquia.pix_favorecido || '',
       foto: await foto(paroquia.foto, 1000, 'Igreja Matriz da Paróquia Santíssima Trindade'),
       pix_qr: await foto(paroquia.pix_qr, 600, 'QR Code do PIX da paróquia'),
     },
+    secoes: montarSecoes(secoes),
     comunidades: await comFoto(comunidades, 900, (c) => ({
       id: c.id,
       nome: c.nome,

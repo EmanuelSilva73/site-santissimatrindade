@@ -1,12 +1,13 @@
 <script setup>
 import { dataComDia, diaDoMes, mesCurto, proximas } from '../data/agenda'
+import { celebracoesTexto } from '../data/site'
 </script>
 
 <template>
   <section v-if="proximas.length" id="celebracoes" class="section celebrations">
     <div class="container">
-      <h2 class="section-title">Próximas Celebrações</h2>
-      <p class="section-lead">Datas especiais da paróquia. Participe com a sua família.</p>
+      <h2 class="section-title">{{ celebracoesTexto.title }}</h2>
+      <p class="section-lead">{{ celebracoesTexto.lead }}</p>
 
       <div class="celeb-grid">
         <article v-for="c in proximas" :key="c.data + c.titulo" class="celeb-card card-surface">

@@ -7,7 +7,7 @@ import ParocosView from '../views/ParocosView.vue'
 import PastoraisView from '../views/PastoraisView.vue'
 import ComunidadesView from '../views/ComunidadesView.vue'
 import PedidoOracoesView from '../views/PedidoOracoesView.vue'
-import { site } from '../data/site'
+import { linkVisivel, site } from '../data/site'
 
 const DEFAULT_TITLE = `${site.name} | ${site.city}`
 
@@ -69,6 +69,9 @@ const router = createRouter({
     return { top: 0 }
   },
 })
+
+// Página escondida no painel: o endereço leva para o início
+router.beforeEach((to) => (linkVisivel(to.matched[0]?.path.replace('/:slug', '')) ? true : '/'))
 
 // Título da aba: rotas com meta.title usam "Título | Paróquia"; as demais voltam ao padrão.
 // Páginas com título dinâmico (ex.: notícia) sobrescrevem no próprio componente.

@@ -1,9 +1,14 @@
 // Cria no Directus o que faltar do desenho em colecoes.mjs e coloca o conteúdo inicial.
 // Pode rodar sempre: o que já existe é mantido, e o conteúdo nunca é sobrescrito.
-import { existsSync, readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { PASTA_DIRECTUS, RAIZ, api } from './config.mjs'
 import { COLECOES, COLUNAS, ORDEM_LISTA, PASTAS, RELACOES } from './colecoes.mjs'
+
+/** Guarda a versão do desenho já aplicada, para não desfazer ajustes feitos à mão no painel. */
+const MARCA = path.join(PASTA_DIRECTUS, 'database', '.desenho')
+const VERSAO = createHash('sha256').update(JSON.stringify([COLECOES, PASTAS, COLUNAS])).digest('hex')
 
 const PASTA_INICIAL = path.join(PASTA_DIRECTUS, 'inicial')
 
@@ -69,18 +74,32 @@ async function colocarConteudo(config, colecao, inicial) {
 }
 
 /** Ajusta rótulos, dicas e opções de campos já criados, sem tocar no conteúdo. */
-async function atualizarAparencia(config, colecao) {
+async function atualizarAparencia(config, colecao, inicial) {
   const { collection, meta, fields } = colecao
   await api(config, `/collections/${collection}`, { method: 'PATCH', body: { meta } })
   const existentes = new Map(
     (await api(config, `/fields/${collection}`)).map((f) => [f.field, f]),
   )
+  const novos = []
   for (const [i, f] of fields.entries()) {
     const novo = { ...f, meta: { ...f.meta, sort: i + 1 } }
     if (existentes.has(f.field)) {
       await api(config, `/fields/${collection}/${f.field}`, { method: 'PATCH', body: { meta: novo.meta } })
     } else {
       await api(config, `/fields/${collection}`, { method: 'POST', body: novo })
+      novos.push(f.field)
+    }
+  }
+
+  // Campo novo em "Dados da paróquia" já nasce preenchido
+  const valores = Object.fromEntries(novos.map((c) => [c, inicial[collection]?.[c]]).filter(([, v]) => v))
+  if (meta.singleton && Object.keys(valores).length) {
+    await api(config, `/items/${collection}`, { method: 'PATCH', body: valores })
+  }
+  // Campo que saiu do desenho some do formulário, mas o dado é preservado
+  for (const campo of existentes.keys()) {
+    if (!fields.some((f) => f.field === campo)) {
+      await api(config, `/fields/${collection}/${campo}`, { method: 'PATCH', body: { meta: { hidden: true } } })
     }
   }
 }
@@ -88,14 +107,18 @@ async function atualizarAparencia(config, colecao) {
 /** Devolve os nomes das coleções criadas agora. */
 export async function configurar(config) {
   const existentes = new Set((await api(config, '/collections')).map((c) => c.collection))
+  const completo = COLECOES.every((c) => existentes.has(c.collection))
+  if (completo && existsSync(MARCA) && readFileSync(MARCA, 'utf8') === VERSAO) return []
+
   for (const pasta of PASTAS) {
     if (!existentes.has(pasta.collection)) await api(config, '/collections', { method: 'POST', body: pasta })
   }
 
+  const inicial = JSON.parse(readFileSync(path.join(PASTA_INICIAL, 'conteudo.json'), 'utf8'))
   const criadas = []
   for (const colecao of COLECOES) {
     if (existentes.has(colecao.collection)) {
-      await atualizarAparencia(config, colecao)
+      await atualizarAparencia(config, colecao, inicial)
       continue
     }
     const fields = colecao.fields.map((f, i) => ({ ...f, meta: { ...f.meta, sort: i + 1 } }))
@@ -134,7 +157,6 @@ export async function configurar(config) {
   }
 
   // Só coleções recém-criadas recebem conteúdo: o que a paróquia apagar não volta.
-  const inicial = JSON.parse(readFileSync(path.join(PASTA_INICIAL, 'conteudo.json'), 'utf8'))
   for (const colecao of criadas) await colocarConteudo(config, colecao, inicial)
 
   if (criadas.length) {
@@ -143,5 +165,6 @@ export async function configurar(config) {
       body: { project_name: 'Paróquia Santíssima Trindade', default_language: 'pt-BR' },
     })
   }
+  writeFileSync(MARCA, VERSAO)
   return criadas.map((c) => c.meta.translations[0].translation)
 }

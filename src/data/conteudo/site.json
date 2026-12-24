@@ -1,6 +1,10 @@
 {
   "paroquia": {
+    "nome": "Paróquia Santíssima Trindade",
+    "arquidiocese": "Arquidiocese de Teresina",
+    "forania": "Forania Norte I",
     "telefone": "(86) 3305-3327",
+    "whatsapp": "",
     "cnpj": "06.516.967/0010-06",
     "endereco": "Rua Governador Artur de Vasconcelos, 2291",
     "bairro": "Primavera, Teresina – PI",
@@ -11,10 +15,102 @@
       "A Paróquia Santíssima Trindade fica no bairro Primavera, na zona Norte de Teresina, e pertence à Forania Norte I da Arquidiocese de Teresina. Reúne a Igreja Matriz e as comunidades Nossa Senhora da Esperança, Santa Helena e São Manoel.",
       "Foi nesta igreja que começou a Missa da Misericórdia, celebração que reúne milhares de fiéis e hoje é Patrimônio Cultural Imaterial do Piauí."
     ],
-    "dizimo_texto": "O dízimo sustenta a vida da paróquia: as celebrações, a catequese e o cuidado com quem mais precisa.",
     "pix_favorecido": "Paróquia Santíssima Trindade",
     "foto": null,
     "pix_qr": null
+  },
+  "secoes": {
+    "noticias": {
+      "titulo": "Notícias e Avisos",
+      "texto": [
+        "O que está acontecendo na paróquia."
+      ],
+      "versiculo": null,
+      "visivel": true
+    },
+    "dizimo": {
+      "titulo": "Dízimo e Ofertas",
+      "texto": [
+        "O dízimo sustenta a vida da paróquia: as celebrações, a catequese e o cuidado com quem mais precisa.",
+        "Para ser dizimista, preencha a ficha na secretaria."
+      ],
+      "versiculo": {
+        "texto": "Deus ama quem dá com alegria.",
+        "fonte": "2Cor 9,7"
+      },
+      "visivel": true
+    },
+    "horarios": {
+      "titulo": "Horários de Missa",
+      "texto": [
+        "Na Igreja Matriz e nas comunidades da paróquia."
+      ],
+      "versiculo": null,
+      "visivel": true
+    },
+    "sacramentos": {
+      "titulo": "Sacramentos",
+      "texto": [
+        "Para pedir um sacramento, comece pela secretaria. A equipe explica a preparação e os documentos."
+      ],
+      "versiculo": null,
+      "visivel": true
+    },
+    "celebracoes": {
+      "titulo": "Próximas Celebrações",
+      "texto": [
+        "Datas especiais da paróquia. Participe com a sua família."
+      ],
+      "versiculo": null,
+      "visivel": true
+    },
+    "historia": {
+      "titulo": "Nossa História",
+      "texto": [
+        "A caminhada de fé da Paróquia Santíssima Trindade na zona Norte de Teresina."
+      ],
+      "versiculo": {
+        "texto": "Ide, pois, e fazei discípulos de todas as nações, batizando-os em nome do Pai, do Filho e do Espírito Santo.",
+        "fonte": "Mt 28,19"
+      },
+      "visivel": true
+    },
+    "parocos": {
+      "titulo": "Nossos Párocos",
+      "texto": [
+        "Conheça os sacerdotes que conduziram e conduzem a caminhada de fé da Paróquia Santíssima Trindade."
+      ],
+      "versiculo": null,
+      "visivel": true
+    },
+    "pastorais": {
+      "titulo": "Pastorais e Movimentos",
+      "texto": [
+        "Conheça as pastorais e os movimentos que animam a vida da Paróquia Santíssima Trindade e descubra onde você pode servir."
+      ],
+      "versiculo": null,
+      "visivel": true
+    },
+    "comunidades": {
+      "titulo": "Nossas Comunidades",
+      "texto": [],
+      "versiculo": null,
+      "visivel": true
+    },
+    "pedido": {
+      "titulo": "Pedido de Oração",
+      "texto": [
+        "Escreva sua intenção. A comunidade reza por ela nas missas da semana."
+      ],
+      "versiculo": null,
+      "visivel": true
+    },
+    "contato": {
+      "titulo": "Como Chegar",
+      "texto": [],
+      "versiculo": null,
+      "visivel": true
+    }
   },
   "comunidades": [
     {
