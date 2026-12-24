@@ -36,6 +36,7 @@ const contatos = [
     <div class="container footer-inner">
       <div class="footer-brand">
         <AppLogo size="footer" />
+        <p class="footer-brand__name">{{ site.name }}</p>
         <p class="footer-brand__meta">{{ site.archdiocese }}</p>
         <p class="footer-brand__meta">{{ site.forania }}</p>
 
@@ -118,6 +119,15 @@ const contatos = [
   gap: 28px;
 }
 
+
+.footer-brand__name {
+  color: var(--parish-navy);
+  margin: 12px 0 4px;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
 
 .footer-brand__meta {
   margin: 10px 0 0;
