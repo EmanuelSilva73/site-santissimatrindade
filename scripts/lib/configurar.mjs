@@ -2,7 +2,7 @@
 // Pode rodar de novo sem risco: o que já existe é mantido.
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { RAIZ, api, lerConfig } from './lib/config.mjs'
+import { RAIZ, api } from './config.mjs'
 
 const CATEGORIAS = [
   'Avisos', 'Caridade', 'Catequese', 'Comunidades', 'Dízimo', 'Eventos',
@@ -104,12 +104,10 @@ async function existeColecao(config) {
   }
 }
 
-const config = lerConfig()
-await api(config, '/users/me') // valida o token antes de mexer em algo
+/** Devolve true se criou a coleção agora, false se ela já existia. */
+export async function configurar(config) {
+  if (await existeColecao(config)) return false
 
-if (await existeColecao(config)) {
-  console.log('A coleção "noticias" já existe; nada foi alterado.')
-} else {
   await api(config, '/collections', { method: 'POST', body: COLECAO })
   await api(config, '/relations', {
     method: 'POST',
@@ -143,5 +141,6 @@ if (await existeColecao(config)) {
   })
   // As mais antigas primeiro, para os ids seguirem a ordem das datas
   if (itens.length) await api(config, '/items/noticias', { method: 'POST', body: itens.reverse() })
-  console.log(`Painel pronto, com ${itens.length} notícias importadas do site.`)
+  console.log(`Formulário criado, com ${itens.length} notícias importadas do site.`)
+  return true
 }

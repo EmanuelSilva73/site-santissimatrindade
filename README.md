@@ -51,52 +51,48 @@ As notícias são escritas no Directus, que roda **só neste PC**. Ao publicar, 
 são copiados para dentro do projeto e enviados ao GitHub, e o Cloudflare atualiza o site.
 O visitante nunca acessa o Directus: com o PC desligado, o site continua completo.
 
-### Instalar (uma vez)
+### Instalar no computador do painel (uma vez)
 
-Requer Docker aberto e Git já conectado ao GitHub. A pasta deve estar no ramo `main`.
+Windows 10 ou 11, 64 bits. Abra o **PowerShell** e cole:
 
-```sh
-bun install
-bun run directus:env          # cria directus/.env
-# abra directus/.env e preencha ADMIN_EMAIL e ADMIN_PASSWORD
-bun run directus:subir        # espere cerca de 1 minuto
-bun run directus:configurar   # cria o formulário e importa as notícias do site
+```powershell
+irm https://raw.githubusercontent.com/EmanuelSilva73/site-santissimatrindade/noticias-directus/instalar.ps1 | iex
 ```
 
-Painel: http://localhost:8055
+O instalador coloca Git e Bun se faltarem, baixa o projeto em `projetos/site-santissimatrindade`,
+cria o atalho **Painel da Paroquia** na área de trabalho e abre o painel. Na primeira vez, ele pede
+e-mail e senha para criar o login. Não precisa de Docker.
 
-### Publicar
+No Linux: `git clone`, `bun install` e `bun run painel`.
 
-```sh
-bun run publicar         # publica agora
-bun run publicar:auto    # confere a cada 10 min e publica sozinho (janela aberta)
-bun run noticias:copiar  # só copia, para conferir com "bun dev"
-```
+### Usar no dia a dia
 
-- Só aparece no site a notícia com situação **Publicada** e data que já passou.
-- Para tirar do ar, mude para **Arquivada** e publique.
-- Se o Cloudflare não estiver conectado ao GitHub, use `PUBLICAR_COM=wrangler` em `directus/.env`.
-- O repositório é público: fotos publicadas continuam no histórico do Git mesmo depois de removidas do site.
+1. Abra o atalho **Painel da Paroquia** (ou `bun run painel`) e deixe a janela aberta.
+2. Entre em http://localhost:8055, crie a notícia, mude a situação para **Publicada** e salve.
+3. O site é atualizado sozinho a cada 10 minutos. Para enviar na hora: `bun run publicar`.
+4. Para desligar, feche a janela. O site continua no ar.
+
+- Só aparece no site a notícia **Publicada** e com data que já passou.
+- Para tirar do ar, mude para **Arquivada**.
+- Quem publica no ramo `main` atualiza o site oficial; no `noticias-directus`, só o link de prévia.
+- O repositório é público: fotos publicadas continuam no histórico do Git mesmo depois de removidas.
 
 ### Usar pelo celular
 
-Instale o [Tailscale](https://tailscale.com) no PC e no celular, com a mesma conta. No PC:
+Instale o [Tailscale](https://tailscale.com) no computador e no celular, com a mesma conta. No computador:
 
 ```sh
 tailscale serve --bg 8055
 ```
 
-Copie o endereço `https://...ts.net` para `PUBLIC_URL` em `directus/.env` e rode
-`bun run directus:subir`. O PC precisa estar ligado, com `bun run publicar:auto` aberto.
+Copie o endereço `https://...ts.net` para `PUBLIC_URL` em `directus/.env` e abra o painel de novo.
+O computador precisa estar ligado, com o painel aberto.
 
 ### Backup
 
-```sh
-bun run directus:backup
-```
-
-Defina `BACKUP_DIR` em `directus/.env` com uma pasta do Google Drive ou OneDrive.
-Ficam guardadas as 7 cópias mais recentes.
+Com o painel aberto, uma cópia do banco e das fotos é feita por dia, e as 7 mais recentes são
+guardadas. Defina `BACKUP_DIR` em `directus/.env` com uma pasta do Google Drive ou OneDrive: sem
+isso, as cópias ficam no mesmo disco e se perdem junto com ele.
 
 ## Estrutura
 

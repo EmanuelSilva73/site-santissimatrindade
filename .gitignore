@@ -42,4 +42,6 @@ __screenshots__/
 directus/.env
 directus/database
 directus/uploads
+directus/extensions
+directus/bun.lock
 directus/backups

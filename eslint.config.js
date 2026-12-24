@@ -11,7 +11,7 @@ export default defineConfig([
     files: ['**/*.{vue,js,mjs,jsx}'],
   },
 
-  globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/coverage/**']),
+  globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/coverage/**', 'directus/**']),
 
   {
     languageOptions: {
@@ -23,7 +23,7 @@ export default defineConfig([
 
   {
     files: ['scripts/**/*.mjs'],
-    languageOptions: { globals: globals.node },
+    languageOptions: { globals: { ...globals.node, prompt: 'readonly' } },
   },
 
   js.configs.recommended,

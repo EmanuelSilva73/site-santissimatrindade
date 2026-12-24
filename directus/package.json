@@ -1,0 +1,16 @@
+{
+  "name": "painel-directus",
+  "private": true,
+  "description": "Painel de notícias da paróquia. Roda só no computador de quem publica.",
+  "dependencies": {
+    "directus": "12.8.0",
+    "sqlite3": "6.0.1"
+  },
+  "optionalDependencies": {
+    "node-linux-x64": "26.15.1",
+    "node-win-x64": "26.15.1"
+  },
+  "trustedDependencies": [
+    "sqlite3"
+  ]
+}
