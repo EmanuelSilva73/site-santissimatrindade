@@ -53,6 +53,7 @@ export const navLinks = [
 /**
  * Banners do topo — autoplay 7s, pausa no hover / botão.
  * `ate` (opcional): 'AAAA-MM-DD', último dia em que o banner aparece.
+ * `foto.src` (opcional): imagem em pé, 4:5; sem ela, aparece o quadro reservado.
  */
 export const heroCarousel = {
   autoplay_ms: 7000,
@@ -66,14 +67,15 @@ export const heroCarousel = {
       botao_principal: { label: 'Como Chegar', href: '/#contato' },
       botao_secundario: { label: 'Ver horários de missa', href: '/#horarios' },
       foto: {
-        alt: 'Celebração do Natal na Igreja Matriz',
+        src: '/banners/natal.svg',
+        alt: 'Presépio com Maria, José e o Menino Jesus sob a estrela de Belém',
         label: 'Foto — Natal',
       },
       cartao: {
         linha_cima: '24 e 25 de dezembro',
         destaque: 'Celebração do Natal',
         complemento: 'Vigília de Natal: quinta, 24/12, às 19h',
-        rotulo_info: 'Natal do Senhor: sexta, 25/12, às 9h e às 19h',
+        rotulo_info: 'Natal do Senhor: sexta, 25/12, às 9h e 19h',
       },
     },
     {

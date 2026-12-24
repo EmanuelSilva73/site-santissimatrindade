@@ -128,7 +128,8 @@ function linkAttrs(btn) {
       </div>
 
       <div class="hero-visual">
-        <div class="hero-photo photo-placeholder" role="img" :aria-label="slide.foto.alt">
+        <img v-if="slide.foto.src" class="hero-photo" :src="slide.foto.src" :alt="slide.foto.alt" />
+        <div v-else class="hero-photo photo-placeholder" role="img" :aria-label="slide.foto.alt">
           <span>{{ slide.foto.label }}</span>
         </div>
 
@@ -261,9 +262,15 @@ function linkAttrs(btn) {
   width: 100%;
   max-width: 420px;
   margin-left: auto;
+  display: block;
   aspect-ratio: 4 / 5;
+  object-fit: cover;
   border-radius: 220px 220px 28px 28px;
   box-shadow: 0 18px 40px rgba(27, 42, 74, 0.12);
+}
+
+.hero-photo.photo-placeholder {
+  display: flex;
 }
 
 .hero-card {
