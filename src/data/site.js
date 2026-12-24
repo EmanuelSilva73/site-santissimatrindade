@@ -72,8 +72,8 @@ export const heroCarousel = {
       cartao: {
         linha_cima: '24 e 25 de dezembro',
         destaque: 'Celebração do Natal',
-        complemento: 'Quinta, 24: [horário a confirmar]',
-        rotulo_info: 'Sexta, 25: [horário a confirmar]',
+        complemento: 'Vigília de Natal: quinta, 24/12, às 19h',
+        rotulo_info: 'Natal do Senhor: sexta, 25/12, às 9h e às 19h',
       },
     },
     {
