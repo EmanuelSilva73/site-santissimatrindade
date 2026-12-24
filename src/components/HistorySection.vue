@@ -1,39 +1,34 @@
 <script setup>
-import { history } from '../data/site'
+import { historyPage as history, parocoAtual } from '../data/site'
 </script>
 
 <template>
   <section id="a-paroquia" class="section section--maroon history">
     <div class="container history-grid">
-      <div class="history-photo photo-placeholder" role="img" :aria-label="history.photo_alt">
+      <img
+        v-if="history.photo"
+        class="history-photo"
+        :src="history.photo.src"
+        :alt="history.photo.alt"
+        loading="lazy"
+      >
+      <div v-else class="history-photo photo-placeholder" role="img" :aria-label="history.photo_label">
         <span class="history-photo__label">{{ history.photo_label }}</span>
       </div>
 
       <div class="history-copy">
         <h2 class="section-title">{{ history.title }}</h2>
-        <p v-for="(p, i) in history.paragraphs" :key="i" class="history-text">
-          {{ p }}
-        </p>
+        <p v-for="(p, i) in history.body.slice(0, 2)" :key="i" class="history-text">{{ p }}</p>
 
-        <div class="pastor-pill">
+        <div v-if="parocoAtual" class="pastor-pill">
           <span class="pastor-pill__icon" aria-hidden="true">
             <v-icon icon="mdi-account" size="20" />
           </span>
-          <span>
-            <strong>{{ history.pastor_label }}</strong>
-            {{ history.pastor_name }}
-          </span>
+          <span><strong>Pároco</strong> {{ parocoAtual.nome }}</span>
         </div>
 
-        <v-btn
-          class="btn-outline-light"
-          variant="outlined"
-          size="large"
-          v-bind="history.cta.href.startsWith('/') && !history.cta.href.startsWith('/#')
-            ? { to: history.cta.href }
-            : { href: history.cta.href }"
-        >
-          {{ history.cta.label }}
+        <v-btn class="btn-outline-light" variant="outlined" size="large" to="/historia">
+          Conheça a Nossa História
         </v-btn>
       </div>
     </div>
@@ -49,6 +44,7 @@ import { history } from '../data/site'
 }
 
 .history-photo {
+  object-fit: cover;
   position: relative;
   aspect-ratio: 4 / 5;
   max-width: 420px;

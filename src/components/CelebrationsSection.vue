@@ -1,25 +1,24 @@
 <script setup>
-import { celebrations } from '../data/site'
+import { dataComDia, diaDoMes, mesCurto, proximas } from '../data/agenda'
 </script>
 
 <template>
-  <section id="celebracoes" class="section celebrations">
+  <section v-if="proximas.length" id="celebracoes" class="section celebrations">
     <div class="container">
-      <h2 class="section-title">{{ celebrations.title }}</h2>
-      <p class="section-lead">{{ celebrations.lead }}</p>
+      <h2 class="section-title">Próximas Celebrações</h2>
+      <p class="section-lead">Datas especiais da paróquia. Participe com a sua família.</p>
 
       <div class="celeb-grid">
-        <article
-          v-for="item in celebrations.items"
-          :key="item.id"
-          class="celeb-card card-surface"
-        >
+        <article v-for="c in proximas" :key="c.data + c.titulo" class="celeb-card card-surface">
           <p class="celeb-card__date">
-            <span class="celeb-card__day">{{ item.day }}</span>
-            <span class="celeb-card__month">{{ item.month }}</span>
+            <span class="celeb-card__day">{{ diaDoMes(c.data) }}</span>
+            <span class="celeb-card__month">{{ mesCurto(c.data) }}</span>
           </p>
-          <h3 class="celeb-card__title">{{ item.title }}</h3>
-          <p class="celeb-card__note">{{ item.note }}</p>
+          <h3 class="celeb-card__title">{{ c.titulo }}</h3>
+          <p class="celeb-card__note">
+            {{ dataComDia(c.data).split(',')[0] }}, {{ c.quando }}
+            <template v-if="c.local"><br>{{ c.local }}</template>
+          </p>
         </article>
       </div>
     </div>
@@ -33,7 +32,7 @@ import { celebrations } from '../data/site'
 
 .celeb-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
   gap: 14px;
 }
 
@@ -81,23 +80,5 @@ import { celebrations } from '../data/site'
   font-size: 0.88rem;
   line-height: 1.4;
   color: var(--parish-muted);
-}
-
-@media (max-width: 1100px) {
-  .celeb-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 700px) {
-  .celeb-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 420px) {
-  .celeb-grid {
-    grid-template-columns: 1fr;
-  }
 }
 </style>

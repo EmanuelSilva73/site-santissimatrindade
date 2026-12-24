@@ -38,13 +38,13 @@ function openDetails(item) {
             <div class="sac-card__icon" aria-hidden="true">
               <v-icon :icon="item.icon" size="22" />
             </div>
-            <h3 class="sac-card__title">{{ item.title }}</h3>
-            <p class="sac-card__text">{{ item.text }}</p>
+            <h3 class="sac-card__title">{{ item.titulo }}</h3>
+            <p class="sac-card__text">{{ item.resumo }}</p>
             <v-btn
               class="btn-outline sac-card__btn"
               variant="outlined"
               append-icon="mdi-arrow-right"
-              :aria-label="`${sacraments.more_label} sobre ${item.title}`"
+              :aria-label="`${sacraments.more_label} sobre ${item.titulo}`"
               aria-haspopup="dialog"
               @click="openDetails(item)"
             >
@@ -68,7 +68,7 @@ function openDetails(item) {
           <div class="sac-card__icon" aria-hidden="true">
             <v-icon :icon="selected.icon" size="22" />
           </div>
-          <h2 :id="titleId" class="sac-dialog__title">{{ selected.title }}</h2>
+          <h2 :id="titleId" class="sac-dialog__title">{{ selected.titulo }}</h2>
           <v-btn
             class="sac-dialog__close"
             icon="mdi-close"
@@ -82,7 +82,7 @@ function openDetails(item) {
         <v-divider />
 
         <v-card-text class="sac-dialog__body">
-          <section class="sac-dialog__block" aria-labelledby="sac-docs-title">
+          <section v-if="selected.documentos.length" class="sac-dialog__block" aria-labelledby="sac-docs-title">
             <h3 id="sac-docs-title" class="sac-dialog__subtitle">
               <v-icon icon="mdi-file-document-outline" size="20" aria-hidden="true" />
               {{ sacraments.docs_title }}
@@ -92,13 +92,13 @@ function openDetails(item) {
             </ul>
           </section>
 
-          <section class="sac-dialog__block" aria-labelledby="sac-steps-title">
+          <section v-if="selected.passos.length" class="sac-dialog__block" aria-labelledby="sac-steps-title">
             <h3 id="sac-steps-title" class="sac-dialog__subtitle">
               <v-icon icon="mdi-clipboard-list-outline" size="20" aria-hidden="true" />
               {{ sacraments.steps_title }}
             </h3>
             <ol class="sac-dialog__steps">
-              <li v-for="(step, i) in selected.procedimento" :key="i">
+              <li v-for="(step, i) in selected.passos" :key="i">
                 <span class="sac-dialog__step-num" aria-hidden="true">{{ i + 1 }}</span>
                 <span>{{ step }}</span>
               </li>

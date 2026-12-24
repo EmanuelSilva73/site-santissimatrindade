@@ -1,0 +1,390 @@
+{
+  "paroquia": {
+    "telefone": "(86) 3305-3327",
+    "endereco": "Rua Governador Artur de Vasconcelos, 2291",
+    "bairro": "Primavera, Teresina – PI",
+    "mapa": "https://www.google.com/maps/search/?api=1&query=Rua+Governador+Artur+de+Vasconcelos+2291+Primavera+Teresina+PI",
+    "cnpj": "06.516.967/0010-06",
+    "instagram": "_paroquiasantissimatrindade",
+    "youtube": null,
+    "historia": "A Paróquia Santíssima Trindade fica no bairro Primavera, na zona Norte de Teresina, e pertence à Forania Norte I da Arquidiocese de Teresina. Reúne a Igreja Matriz e as comunidades Nossa Senhora da Esperança, Santa Helena e São Manoel.\n\nFoi nesta igreja que começou a Missa da Misericórdia, celebração que reúne milhares de fiéis e hoje é Patrimônio Cultural Imaterial do Piauí.",
+    "dizimo_texto": "O dízimo sustenta a vida da paróquia: as celebrações, a catequese e o cuidado com quem mais precisa.",
+    "pix_favorecido": "Paróquia Santíssima Trindade"
+  },
+  "comunidades": [
+    {
+      "nome": "Igreja Matriz Santíssima Trindade",
+      "matriz": true,
+      "padroeiro": "Santíssima Trindade",
+      "descricao": "Sede da Paróquia Santíssima Trindade, no bairro Primavera, zona Norte de Teresina.",
+      "endereco": null,
+      "festa_padroeiro": null
+    },
+    {
+      "nome": "Nossa Senhora da Esperança",
+      "matriz": false,
+      "padroeiro": "Nossa Senhora da Esperança",
+      "descricao": null,
+      "endereco": null,
+      "festa_padroeiro": null
+    },
+    {
+      "nome": "Santa Helena",
+      "matriz": false,
+      "padroeiro": "Santa Helena",
+      "descricao": null,
+      "endereco": null,
+      "festa_padroeiro": null
+    },
+    {
+      "nome": "São Manoel",
+      "matriz": false,
+      "padroeiro": "São Manoel",
+      "descricao": null,
+      "endereco": null,
+      "festa_padroeiro": null
+    }
+  ],
+  "horarios": [
+    {
+      "tipo": "missa",
+      "igreja": "Igreja Matriz Santíssima Trindade",
+      "dias": [
+        "domingo"
+      ],
+      "horas": [
+        "7h",
+        "19h"
+      ]
+    },
+    {
+      "tipo": "missa",
+      "igreja": "Igreja Matriz Santíssima Trindade",
+      "dias": [
+        "terca",
+        "quarta",
+        "quinta",
+        "sexta"
+      ],
+      "horas": [
+        "18h"
+      ]
+    },
+    {
+      "tipo": "outro",
+      "nome": "Quarta de Adoração",
+      "igreja": "Igreja Matriz Santíssima Trindade",
+      "dias": [
+        "quarta"
+      ],
+      "horas": [
+        "19h"
+      ]
+    },
+    {
+      "tipo": "outro",
+      "nome": "No Colo da Trindade",
+      "igreja": "Igreja Matriz Santíssima Trindade",
+      "dias": [
+        "domingo"
+      ],
+      "frequencia": "ultima",
+      "horas": [
+        "após a missa das 7h"
+      ],
+      "observacao": "Neste dia, não há outra celebração na paróquia depois, nem nas comunidades."
+    },
+    {
+      "tipo": "missa",
+      "igreja": "São Manoel",
+      "dias": [
+        "sabado"
+      ],
+      "horas": [
+        "17h"
+      ]
+    },
+    {
+      "tipo": "missa",
+      "igreja": "Santa Helena",
+      "dias": [
+        "sabado"
+      ],
+      "horas": [
+        "19h"
+      ]
+    },
+    {
+      "tipo": "missa",
+      "igreja": "Nossa Senhora da Esperança",
+      "dias": [
+        "domingo"
+      ],
+      "horas": [
+        "17h"
+      ]
+    },
+    {
+      "tipo": "confissao",
+      "igreja": "Igreja Matriz Santíssima Trindade",
+      "dias": [
+        "terca",
+        "quarta",
+        "sexta"
+      ],
+      "horas": [
+        "15h às 18h"
+      ],
+      "observacao": "Sujeito a alterações. Confirme com a secretaria antes de vir."
+    }
+  ],
+  "celebracoes": [
+    {
+      "titulo": "Vigília de Natal",
+      "data": "2026-12-24",
+      "horas": [
+        "19h"
+      ],
+      "substitui": true
+    },
+    {
+      "titulo": "Natal do Senhor",
+      "data": "2026-12-25",
+      "horas": [
+        "9h",
+        "19h"
+      ],
+      "substitui": true
+    }
+  ],
+  "banners": [
+    {
+      "titulo": "Missas de Natal",
+      "etiqueta": "Natal do Senhor",
+      "texto": "Venha celebrar o nascimento de Jesus com a nossa paróquia.",
+      "foto": "natal.webp",
+      "foto_descricao": "Presépio com Maria, José e o Menino Jesus sob a estrela de Belém",
+      "botao_texto": "Como chegar",
+      "botao_link": "/#contato",
+      "cartao": "celebracoes",
+      "cartao_titulo": "Celebração do Natal",
+      "ate": "2026-12-25"
+    },
+    {
+      "titulo": "No Colo da Trindade",
+      "etiqueta": "Adoração ao Santíssimo",
+      "texto": "Um momento de silêncio e oração diante de Jesus Eucarístico.",
+      "botao_texto": "Saiba mais",
+      "botao_link": "/noticias/adoracao-ao-santissimo-no-colo-da-trindade",
+      "cartao": "texto",
+      "cartao_titulo": "Após a missa das 7h",
+      "cartao_texto": "No último domingo de cada mês, na Igreja Matriz.\nQuarta de Adoração: toda quarta, às 19h."
+    },
+    {
+      "titulo": "Bem-vindo ao site oficial da paróquia",
+      "etiqueta": "Boas-vindas",
+      "texto": "Aqui você encontra horários de missa, notícias e avisos da Santíssima Trindade.",
+      "foto": "boas-vindas.webp",
+      "foto_descricao": "Símbolo da Paróquia Santíssima Trindade",
+      "botao_texto": "Conheça a paróquia",
+      "botao_link": "/historia",
+      "cartao": "missas",
+      "cartao_titulo": "Horários de Missa"
+    }
+  ],
+  "sacramentos": [
+    {
+      "titulo": "Batismo",
+      "resumo": "Para crianças e adultos. Agende na secretaria; pais e padrinhos participam de um encontro de preparação.",
+      "documentos": "Certidão de nascimento da criança (cópia)\nDocumento de identidade com foto e CPF dos pais e dos padrinhos\nComprovante de residência\nPadrinhos: comprovante de Batismo e de Crisma; se casados, certidão de casamento religioso\nAutorização da paróquia de origem, se a família morar em outra paróquia",
+      "passos": "Vá à secretaria com os documentos e preencha a ficha de inscrição.\nEscolha a data do Batismo e a do encontro de preparação.\nPais e padrinhos participam do encontro de preparação.\nNo dia, chegue à igreja com antecedência.",
+      "observacao": "Faça a inscrição com pelo menos 30 dias de antecedência. Adultos passam pela catequese antes do Batismo."
+    },
+    {
+      "titulo": "Eucaristia",
+      "resumo": "A catequese prepara crianças, jovens e adultos para a Primeira Comunhão.",
+      "documentos": "Certidão de nascimento (cópia)\nCertidão ou lembrança de Batismo\nDocumento de identidade dos pais ou responsáveis\nComprovante de residência",
+      "passos": "Faça a inscrição na catequese pela secretaria, no período de matrículas.\nParticipe dos encontros de catequese.\nPais ou responsáveis comparecem às reuniões marcadas pela catequese.\nAo final da preparação, a paróquia marca a celebração da Primeira Comunhão.",
+      "observacao": "Crianças, jovens e adultos têm turmas próprias. Pergunte na secretaria as datas de inscrição."
+    },
+    {
+      "titulo": "Crisma",
+      "resumo": "Preparação para jovens e adultos que desejam confirmar a fé recebida no Batismo.",
+      "documentos": "Certidão de Batismo\nComprovante da Primeira Comunhão\nDocumento de identidade com foto\nComprovante de residência\nPadrinho ou madrinha: crismado e, se casado, casado na Igreja",
+      "passos": "Inscreva-se na secretaria no período de inscrições.\nParticipe dos encontros de preparação para a Crisma.\nEscolha o padrinho ou a madrinha e entregue os dados na secretaria.\nA paróquia informa a data da celebração com o bispo.",
+      "observacao": "A idade mínima e o calendário da turma são informados na secretaria."
+    },
+    {
+      "titulo": "Confissão",
+      "resumo": "O sacramento da reconciliação, na Igreja Matriz. Veja os dias em Horários.",
+      "documentos": "Não é preciso apresentar documentos.",
+      "passos": "Venha à Igreja Matriz nos dias de confissão.\nConfirme antes com a secretaria: os horários podem mudar.\nAntes, faça um exame de consciência.\nPara confissão em outro horário ou de pessoa doente, combine com a secretaria.",
+      "observacao": "Antes do Natal e da Páscoa a paróquia costuma abrir horários extras, divulgados nas notícias."
+    },
+    {
+      "titulo": "Matrimônio",
+      "resumo": "Procure a secretaria com antecedência para marcar a data e o curso de noivos.",
+      "documentos": "Certidão de Batismo dos noivos, atualizada (emitida há menos de 6 meses)\nComprovante de Crisma\nDocumento de identidade com foto e CPF dos noivos\nCertidão de nascimento ou de casamento civil\nComprovante de residência\nCertificado do curso de noivos\nDocumento de identidade de duas testemunhas",
+      "passos": "Procurem a secretaria para verificar a data disponível.\nFaçam o curso de noivos.\nAgendem a entrevista com o padre para o processo matrimonial.\nEntreguem os documentos e confirmem os detalhes da celebração.",
+      "observacao": "Procurem a secretaria com pelo menos 6 meses de antecedência. Para efeito civil, providenciem também a habilitação no cartório."
+    },
+    {
+      "titulo": "Unção dos Enfermos",
+      "resumo": "Para doentes e idosos. Ligue para a secretaria e combine a visita do padre.",
+      "documentos": "Não é preciso apresentar documentos.",
+      "passos": "Ligue para a secretaria ou vá pessoalmente.\nInforme o nome do doente, o endereço e um telefone de contato.\nCombine o dia e o horário da visita do padre.\nEm caso de risco de morte, avise com urgência.",
+      "observacao": "Na mesma visita, o doente pode se confessar e receber a Comunhão."
+    }
+  ],
+  "pastorais": [
+    {
+      "nome": "Pastoral do Dízimo",
+      "descricao": "Acolhe os dizimistas, mantém o cadastro atualizado e anima a comunidade a partilhar com gratidão aquilo que recebe de Deus.",
+      "coordenacao": null,
+      "encontros": "Atendimento após as missas de domingo",
+      "local": null,
+      "icone": "mdi-hand-heart-outline",
+      "destaque": true
+    },
+    {
+      "nome": "Catequese",
+      "descricao": "Prepara crianças, jovens e adultos para os sacramentos da Iniciação Cristã e acompanha o crescimento na fé.",
+      "coordenacao": null,
+      "encontros": null,
+      "local": null,
+      "icone": "mdi-book-cross",
+      "destaque": true
+    },
+    {
+      "nome": "Pastoral da Juventude",
+      "descricao": "Reúne os jovens para viver a fé em comunidade, com momentos de oração, formação, convivência e serviço.",
+      "coordenacao": null,
+      "encontros": null,
+      "local": null,
+      "icone": "mdi-account-group-outline",
+      "destaque": true
+    },
+    {
+      "nome": "Pastoral da Comunicação",
+      "descricao": "Cuida da divulgação da vida paroquial: notícias, avisos e redes sociais da paróquia.",
+      "coordenacao": null,
+      "encontros": null,
+      "local": null,
+      "icone": "mdi-bullhorn-outline",
+      "destaque": false
+    },
+    {
+      "nome": "Pastoral Familiar",
+      "descricao": "Acompanha as famílias e os casais, com encontros de formação, preparação para o matrimônio e apoio nas diferentes fases da vida.",
+      "coordenacao": null,
+      "encontros": null,
+      "local": null,
+      "icone": "mdi-home-heart",
+      "destaque": false
+    },
+    {
+      "nome": "Pastoral da Liturgia",
+      "descricao": "Prepara e anima as celebrações: leitores, comentaristas, acólitos e equipe de canto.",
+      "coordenacao": null,
+      "encontros": null,
+      "local": null,
+      "icone": "mdi-candle",
+      "destaque": false
+    },
+    {
+      "nome": "Pastoral do Batismo",
+      "descricao": "Orienta pais e padrinhos na preparação para o Batismo das crianças.",
+      "coordenacao": null,
+      "encontros": null,
+      "local": null,
+      "icone": "mdi-water-outline",
+      "destaque": false
+    },
+    {
+      "nome": "Ministros Extraordinários da Sagrada Comunhão",
+      "descricao": "Auxiliam na distribuição da Eucaristia nas missas e levam a Comunhão aos doentes e idosos.",
+      "coordenacao": null,
+      "encontros": null,
+      "local": null,
+      "icone": "mdi-cup-outline",
+      "destaque": false
+    },
+    {
+      "nome": "Legião de Maria",
+      "descricao": "Movimento mariano de oração e apostolado, com visitas às famílias e aos doentes.",
+      "coordenacao": null,
+      "encontros": null,
+      "local": null,
+      "icone": "mdi-flower-outline",
+      "destaque": false
+    },
+    {
+      "nome": "Terço dos Homens",
+      "descricao": "Reúne os homens da comunidade para rezar o terço e fortalecer a fé e a vida em família.",
+      "coordenacao": null,
+      "encontros": null,
+      "local": null,
+      "icone": "mdi-hands-pray",
+      "destaque": false
+    },
+    {
+      "nome": "Pastoral Social",
+      "descricao": "Atende famílias em situação de vulnerabilidade, com campanhas de doação e acompanhamento solidário.",
+      "coordenacao": null,
+      "encontros": null,
+      "local": null,
+      "icone": "mdi-handshake-outline",
+      "destaque": false
+    }
+  ],
+  "parocos": [
+    {
+      "nome": "Pe. Antônio Francisco dos Santos Cruz",
+      "apelido": "Padre Toinho / Padre Cruz",
+      "atual": true,
+      "ano_inicio": null,
+      "ano_fim": null,
+      "biografia": "Conhecido como Padre Toinho ou Padre Cruz, é o atual pároco da Paróquia Santíssima Trindade.\n\nEm 2026, comemorou 40 anos de ordenação sacerdotal.\n\nCriou o \"No Colo da Trindade\", momento de adoração ao Santíssimo Sacramento no último domingo de cada mês, após a missa da manhã.",
+      "frase": null
+    },
+    {
+      "nome": "Pe. Edvaldo Barbosa Lima",
+      "apelido": null,
+      "atual": false,
+      "ano_inicio": null,
+      "ano_fim": 2024,
+      "biografia": "Pe. Edvaldo Barbosa Lima atuou na Paróquia Santíssima Trindade até 2024, quando foi transferido para a Paróquia Cristo Rei.",
+      "frase": null
+    },
+    {
+      "nome": "Pe. Nilton Santos",
+      "apelido": null,
+      "atual": false,
+      "ano_inicio": null,
+      "ano_fim": 2018,
+      "biografia": "Pe. Nilton Santos é conhecido pela Missa da Misericórdia. Foi transferido da paróquia em 2018.",
+      "frase": null
+    },
+    {
+      "nome": "Pe. Manoel",
+      "apelido": null,
+      "atual": false,
+      "ano_inicio": null,
+      "ano_fim": null,
+      "biografia": "Fundador da paróquia, Pe. Manoel acompanhou a comunidade por cerca de 31 anos.",
+      "frase": null
+    }
+  ],
+  "linha_do_tempo": [
+    {
+      "ano": null,
+      "titulo": "Início da Missa da Misericórdia",
+      "descricao": "Celebração que começou nesta igreja e hoje reúne milhares de fiéis."
+    },
+    {
+      "ano": null,
+      "titulo": "Patrimônio Cultural Imaterial do Piauí",
+      "descricao": "A Missa da Misericórdia é reconhecida como Patrimônio Cultural Imaterial do Piauí."
+    }
+  ]
+}

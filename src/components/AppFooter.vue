@@ -2,29 +2,24 @@
 import { site, footer, contact } from '../data/site'
 import AppLogo from './AppLogo.vue'
 
-const L = footer.contato_labels
-
-/** Trechos entre colchetes são placeholders (texto a confirmar). */
-const isPlaceholder = (text) => typeof text === 'string' && text.includes('[')
-
-/** Bloco de contato sob o logo. href só quando o dado é real (nunca para placeholder). */
+/** Bloco de contato sob o logo. href só quando o dado é real. */
 const contatos = [
   {
     key: 'endereco',
     icon: 'mdi-map-marker-outline',
-    label: L.endereco,
+    label: 'Endereço',
     lines: contact.address_lines,
   },
   {
     key: 'cnpj',
     icon: 'mdi-card-account-details-outline',
-    label: L.cnpj,
+    label: 'CNPJ',
     lines: [contact.cnpj],
   },
   {
     key: 'telefone',
     icon: 'mdi-phone-outline',
-    label: L.telefone,
+    label: 'Telefone',
     lines: [contact.phone],
     href: contact.phone_href,
   },
@@ -46,7 +41,7 @@ const contatos = [
             <span class="footer-contact__copy">
               <span class="visually-hidden">{{ c.label }}: </span>
               <a v-if="c.href" :href="c.href">{{ c.lines.join(', ') }}</a>
-              <span v-else :class="{ 'is-placeholder': c.lines.some(isPlaceholder) }">
+              <span v-else>
                 <template v-for="(line, i) in c.lines" :key="i">
                   <br v-if="i > 0">{{ line }}
                 </template>
@@ -72,16 +67,16 @@ const contatos = [
 
       <!-- Endereço e telefone ficam no bloco sob o logo; aqui só o que não se repete. -->
       <div class="footer-col">
-        <h3 class="footer-col__title">{{ footer.secretaria_title }}</h3>
+        <h3 class="footer-col__title">Secretaria</h3>
         <ul>
           <li>
-            <a :href="contact.instagram_url" target="_blank" rel="noopener noreferrer">
-              {{ footer.instagram_label }} {{ contact.instagram }}
+            <a v-if="contact.instagram_url" :href="contact.instagram_url" target="_blank" rel="noopener noreferrer">
+              Instagram {{ contact.instagram }}
             </a>
           </li>
           <li>
             <a :href="contact.maps_url" target="_blank" rel="noopener noreferrer">
-              {{ footer.mapa_label }}
+              Ver no mapa
             </a>
           </li>
         </ul>
@@ -201,9 +196,6 @@ const contatos = [
   outline: none;
 }
 
-.is-placeholder {
-  font-style: italic;
-}
 
 .visually-hidden {
   position: absolute;

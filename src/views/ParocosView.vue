@@ -1,5 +1,4 @@
 <script setup>
-import { computed } from 'vue'
 import { parocos, parocosPage, site } from '../data/site'
 import PageHeader from '../components/PageHeader.vue'
 
@@ -11,19 +10,16 @@ const breadcrumbs = [
   { label: page.breadcrumb_label },
 ]
 
-/** Trechos entre colchetes são placeholders (texto a confirmar). */
-const isPlaceholder = (text) => typeof text === 'string' && text.includes('[')
+const atuais = parocos.filter((p) => p.atual)
+const anteriores = parocos.filter((p) => !p.atual)
 
-/** Atual primeiro; depois anteriores pelo `sort` (mais recente → mais antigo). */
-const sorted = computed(() =>
-  [...parocos].sort((a, b) => Number(b.atual) - Number(a.atual) || a.sort - b.sort),
-)
-const atuais = computed(() => sorted.value.filter((p) => p.atual))
-const anteriores = computed(() => sorted.value.filter((p) => !p.atual))
-
-const nomeCompleto = (p) => [p.titulo, p.nome].filter(Boolean).join(' ')
-const periodoFim = (p) => p.periodo_fim ?? page.atual_periodo_fim_label
-const paragrafos = (p) => (Array.isArray(p.biografia) ? p.biografia : [p.biografia]).filter(Boolean)
+/** Mostra só os anos conhecidos; vazio quando não há nenhum. */
+const periodo = (p) => {
+  if (p.ano_inicio && p.atual) return `Desde ${p.ano_inicio}`
+  if (p.ano_inicio && p.ano_fim) return `${p.ano_inicio} – ${p.ano_fim}`
+  if (p.ano_inicio) return `A partir de ${p.ano_inicio}`
+  return p.ano_fim ? `Até ${p.ano_fim}` : ''
+}
 </script>
 
 <template>
@@ -52,63 +48,52 @@ const paragrafos = (p) => (Array.isArray(p.biografia) ? p.biografia : [p.biograf
           :key="p.id"
           class="paroco"
           :class="{ 'paroco--atual': p.atual }"
-          :aria-label="nomeCompleto(p)"
+          :aria-label="p.nome"
         >
           <figure class="paroco-figure">
             <img
-              v-if="p.foto_url"
+              v-if="p.foto"
               class="paroco-photo"
-              :src="p.foto_url"
-              :alt="p.foto_alt"
+              :src="p.foto.src"
+              :alt="p.foto.alt"
               loading="lazy"
             >
-            <div v-else class="paroco-photo photo-placeholder" role="img" :aria-label="p.foto_alt">
+            <div v-else class="paroco-photo photo-placeholder" aria-hidden="true">
               <v-icon icon="mdi-account" size="72" aria-hidden="true" />
-              <span>{{ page.foto_placeholder_label }}</span>
             </div>
           </figure>
 
           <div class="paroco-copy">
-            <div v-if="p.atual || p.tag" class="paroco-badges">
-              <span v-if="p.atual" class="paroco-badge">
+            <div v-if="p.atual" class="paroco-badges">
+              <span class="paroco-badge">
                 <v-icon icon="mdi-cross" size="14" aria-hidden="true" />
                 {{ page.atual_label }}
               </span>
-              <span v-if="p.tag" class="paroco-badge paroco-badge--tag">
-                <v-icon icon="mdi-star-four-points-outline" size="14" aria-hidden="true" />
-                {{ p.tag }}
-              </span>
             </div>
 
-            <h3 class="paroco-nome" :class="{ 'is-placeholder': isPlaceholder(p.nome) }">
-              {{ nomeCompleto(p) }}
+            <h3 class="paroco-nome">
+              {{ p.nome }}
             </h3>
             <p v-if="p.apelido" class="paroco-apelido">{{ p.apelido }}</p>
 
-            <p class="paroco-periodo">
+            <p v-if="periodo(p)" class="paroco-periodo">
               <v-icon icon="mdi-calendar-range" size="16" aria-hidden="true" />
               <span class="paroco-periodo__label">{{ page.periodo_label }}:</span>
-              <span>
-                <span :class="{ 'is-placeholder': isPlaceholder(p.periodo_inicio) }">{{ p.periodo_inicio }}</span>
-                –
-                <span :class="{ 'is-placeholder': isPlaceholder(periodoFim(p)) }">{{ periodoFim(p) }}</span>
-              </span>
-              <span v-if="p.periodo_nota" class="paroco-periodo__nota">· {{ p.periodo_nota }}</span>
+              <span>{{ periodo(p) }}</span>
             </p>
 
             <div class="paroco-bio">
               <p
-                v-for="(paragraph, i) in paragrafos(p)"
+                v-for="(paragraph, i) in p.biografia"
                 :key="i"
-                :class="{ 'is-placeholder': isPlaceholder(paragraph) }"
               >
                 {{ paragraph }}
               </p>
             </div>
 
             <blockquote v-if="p.frase" class="paroco-quote">
-              <p :class="{ 'is-placeholder': isPlaceholder(p.frase) }">“{{ p.frase }}”</p>
-              <cite>{{ p.frase_fonte || nomeCompleto(p) }}</cite>
+              <p>“{{ p.frase }}”</p>
+              <cite>{{ p.nome }}</cite>
             </blockquote>
           </div>
         </article>
@@ -266,10 +251,6 @@ const paragrafos = (p) => (Array.isArray(p.biografia) ? p.biografia : [p.biograf
   color: var(--parish-ink);
 }
 
-.is-placeholder {
-  font-style: italic;
-  color: var(--parish-muted) !important;
-}
 
 .paroco-bio p.is-placeholder {
   padding: 10px 14px;

@@ -1,8 +1,9 @@
-// Copia as notícias publicadas (texto e fotos) do Directus para dentro do projeto.
+// Copia o conteúdo do painel (textos e fotos) para dentro do projeto.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import sanitizeHtml from 'sanitize-html'
 import { RAIZ, api } from './config.mjs'
+import { lerConteudo } from './conteudo.mjs'
 
 const PASTA_DADOS = path.join(RAIZ, 'src/data/conteudo')
 const PASTA_TEXTOS = path.join(PASTA_DADOS, 'noticias')
@@ -95,6 +96,13 @@ export async function sincronizar(config, { permitirVazio = false } = {}) {
     return `/fotos/${arquivo}`
   }
 
+  /** Foto com descrição: a que estiver no arquivo, dentro do painel, ou o nome do item. */
+  async function fotoComDescricao(id, largura, alternativa) {
+    const { description } = await api(config, `/files/${id}?fields=description`)
+    return { src: await baixarFoto(id, largura), alt: description || alternativa || '' }
+  }
+  const conteudo = await lerConteudo(config, fotoComDescricao)
+
   const lista = []
   const textosEmUso = new Set()
 
@@ -164,6 +172,7 @@ export async function sincronizar(config, { permitirVazio = false } = {}) {
     }
   }
 
+  gravarSeMudou(path.join(PASTA_DADOS, 'site.json'), JSON.stringify(conteudo, null, 2) + '\n')
   gravarSeMudou(path.join(PASTA_DADOS, 'noticias.json'), JSON.stringify(lista, null, 2) + '\n')
 
   // Só depois que tudo deu certo: remove o que saiu do ar.

@@ -1,5 +1,4 @@
 <script setup>
-import { computed } from 'vue'
 import { historyPage, site } from '../data/site'
 import PageHeader from '../components/PageHeader.vue'
 
@@ -11,10 +10,6 @@ const breadcrumbs = [
   { label: 'História' },
 ]
 
-/** Trechos entre colchetes são placeholders (texto a confirmar). */
-const isPlaceholder = (text) => typeof text === 'string' && text.trim().startsWith('[')
-
-const timeline = computed(() => [...(page.timeline || [])].sort((a, b) => a.sort - b.sort))
 </script>
 
 <template>
@@ -34,24 +29,24 @@ const timeline = computed(() => [...(page.timeline || [])].sort((a, b) => a.sort
         <div class="historia-body">
           <figure class="historia-figure">
             <img
-              v-if="page.photo_url"
+              v-if="page.photo"
               class="historia-photo"
-              :src="page.photo_url"
-              :alt="page.photo_alt"
+              :src="page.photo.src"
+              :alt="page.photo.alt"
               loading="lazy"
             >
             <div
               v-else
               class="historia-photo photo-placeholder"
               role="img"
-              :aria-label="page.photo_alt"
+              :aria-label="page.photo_label"
             >
               <span>{{ page.photo_label }}</span>
             </div>
           </figure>
 
           <template v-for="(paragraph, i) in page.body" :key="i">
-            <p :class="{ 'is-placeholder': isPlaceholder(paragraph) }">{{ paragraph }}</p>
+            <p>{{ paragraph }}</p>
             <blockquote v-if="page.quote && i === 1" class="historia-quote">
               <p>“{{ page.quote.text }}”</p>
               <cite>{{ page.quote.source }}</cite>
@@ -60,20 +55,20 @@ const timeline = computed(() => [...(page.timeline || [])].sort((a, b) => a.sort
         </div>
       </article>
 
-      <section v-if="timeline.length" class="timeline-section" aria-labelledby="linha-do-tempo">
+      <section v-if="page.timeline.length" class="timeline-section" aria-labelledby="linha-do-tempo">
         <h2 id="linha-do-tempo" class="section-title">{{ page.timeline_title }}</h2>
         <p v-if="page.timeline_lead" class="section-lead">{{ page.timeline_lead }}</p>
 
         <ol class="timeline">
-          <li v-for="item in timeline" :key="item.id" class="timeline-item">
+          <li v-for="item in page.timeline" :key="item.titulo" class="timeline-item">
             <span class="timeline-dot" aria-hidden="true" />
             <div class="timeline-card">
-              <span class="timeline-year" :class="{ 'is-placeholder': isPlaceholder(item.year) }">
-                {{ item.year }}
+              <span v-if="item.ano" class="timeline-year">
+                {{ item.ano }}
               </span>
-              <h3 class="timeline-title">{{ item.title }}</h3>
-              <p class="timeline-text" :class="{ 'is-placeholder': isPlaceholder(item.description) }">
-                {{ item.description }}
+              <h3 class="timeline-title">{{ item.titulo }}</h3>
+              <p v-if="item.descricao" class="timeline-text">
+                {{ item.descricao }}
               </p>
             </div>
           </li>
@@ -151,10 +146,6 @@ const timeline = computed(() => [...(page.timeline || [])].sort((a, b) => a.sort
   color: var(--parish-maroon);
 }
 
-.is-placeholder {
-  font-style: italic;
-  color: var(--parish-muted) !important;
-}
 
 .historia-body > p.is-placeholder {
   display: flow-root;

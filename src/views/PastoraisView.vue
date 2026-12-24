@@ -1,5 +1,4 @@
 <script setup>
-import { computed } from 'vue'
 import { contact, pastorais, pastoraisPage, site } from '../data/site'
 import PageHeader from '../components/PageHeader.vue'
 
@@ -11,26 +10,14 @@ const breadcrumbs = [
   { label: page.breadcrumb_label },
 ]
 
-/** Trechos entre colchetes são placeholders (texto a confirmar). */
-const isPlaceholder = (text) => typeof text === 'string' && text.includes('[')
-
-const sorted = computed(() => [...pastorais].sort((a, b) => a.sort - b.sort))
-const destaques = computed(() => sorted.value.filter((p) => p.destaque))
-const demais = computed(() => sorted.value.filter((p) => !p.destaque))
+const destaques = pastorais.filter((p) => p.destaque)
+const demais = pastorais.filter((p) => !p.destaque)
 
 const infoFields = (p) => [
-  { key: 'coordenador', icon: 'mdi-account-tie-outline', label: page.coordenador_label, value: p.coordenador },
+  { key: 'coordenador', icon: 'mdi-account-tie-outline', label: page.coordenador_label, value: p.coordenacao },
   { key: 'encontros', icon: 'mdi-calendar-clock', label: page.encontros_label, value: p.encontros },
   { key: 'local', icon: 'mdi-map-marker-outline', label: page.local_label, value: p.local },
 ].filter((f) => f.value)
-
-/** Link interno (/rota ou /#ancora) usa o router; tel:, http… usam href. */
-const linkProps = (href) => (href.startsWith('/') ? { to: href } : { href })
-
-const contato = (p) =>
-  p.contato_href
-    ? { label: p.contato_label || page.contato_fallback_label, href: p.contato_href }
-    : { label: page.contato_fallback_label, href: contact.phone_href }
 </script>
 
 <template>
@@ -56,10 +43,9 @@ const contato = (p) =>
           :class="{ 'destaque--reverse': i % 2 === 1 }"
         >
           <div class="destaque-media">
-            <img v-if="p.foto_url" :src="p.foto_url" :alt="p.foto_alt" loading="lazy">
-            <div v-else class="destaque-placeholder photo-placeholder" role="img" :aria-label="p.foto_alt">
+            <img v-if="p.foto" :src="p.foto.src" :alt="p.foto.alt" loading="lazy">
+            <div v-else class="destaque-placeholder photo-placeholder" aria-hidden="true">
               <v-icon :icon="p.icone" size="72" aria-hidden="true" />
-              <span>Foto da pastoral</span>
             </div>
           </div>
 
@@ -68,17 +54,17 @@ const contato = (p) =>
               <v-icon :icon="p.icone" size="22" />
             </span>
             <h2 class="destaque-nome">{{ p.nome }}</h2>
-            <p class="destaque-desc" :class="{ 'is-placeholder': isPlaceholder(p.descricao) }">
+            <p class="destaque-desc">
               {{ p.descricao }}
             </p>
 
-            <dl class="info-list">
+            <dl v-if="infoFields(p).length" class="info-list">
               <div v-for="f in infoFields(p)" :key="f.key" class="info-item">
                 <dt>
                   <v-icon :icon="f.icon" size="18" aria-hidden="true" />
                   {{ f.label }}
                 </dt>
-                <dd :class="{ 'is-placeholder': isPlaceholder(f.value) }">{{ f.value }}</dd>
+                <dd>{{ f.value }}</dd>
               </div>
             </dl>
 
@@ -86,9 +72,9 @@ const contato = (p) =>
               class="btn-outline destaque-btn"
               variant="outlined"
               size="large"
-              v-bind="linkProps(contato(p).href)"
+              :href="contact.phone_href"
             >
-              {{ contato(p).label }}
+              Falar com a Secretaria
             </v-btn>
           </div>
         </article>
@@ -103,10 +89,10 @@ const contato = (p) =>
           <article v-for="p in demais" :id="p.slug" :key="p.id" class="pastoral-card card-surface">
             <div class="pastoral-card__head">
               <img
-                v-if="p.foto_url"
+                v-if="p.foto"
                 class="pastoral-card__thumb"
-                :src="p.foto_url"
-                :alt="p.foto_alt"
+                :src="p.foto.src"
+                :alt="p.foto.alt"
                 loading="lazy"
               >
               <span v-else class="pastoral-card__icon" aria-hidden="true">
@@ -114,24 +100,14 @@ const contato = (p) =>
               </span>
               <h3 class="pastoral-card__nome">{{ p.nome }}</h3>
             </div>
-            <p class="pastoral-card__desc" :class="{ 'is-placeholder': isPlaceholder(p.descricao) }">
+            <p class="pastoral-card__desc">
               {{ p.descricao }}
             </p>
             <p v-if="p.encontros" class="pastoral-card__meta">
               <v-icon icon="mdi-calendar-clock" size="16" aria-hidden="true" />
               <span class="pastoral-card__meta-label">{{ page.encontros_label }}:</span>
-              <span :class="{ 'is-placeholder': isPlaceholder(p.encontros) }">{{ p.encontros }}</span>
+              <span>{{ p.encontros }}</span>
             </p>
-            <RouterLink
-              v-if="p.contato_href && p.contato_href.startsWith('/')"
-              class="text-link pastoral-card__link"
-              :to="p.contato_href"
-            >
-              {{ p.contato_label }}
-            </RouterLink>
-            <a v-else-if="p.contato_href" class="text-link pastoral-card__link" :href="p.contato_href">
-              {{ p.contato_label }}
-            </a>
           </article>
         </div>
       </section>
@@ -163,10 +139,6 @@ const contato = (p) =>
   padding: 20px 0 64px;
 }
 
-.is-placeholder {
-  font-style: italic;
-  color: var(--parish-muted) !important;
-}
 
 /* Destaques */
 .destaques {

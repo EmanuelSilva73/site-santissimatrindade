@@ -29,10 +29,10 @@ const base = import.meta.env.BASE_URL
           <div class="pix-card card-surface">
             <div class="pix-qr">
               <img
-                v-if="dizimo.pix_qr_url"
+                v-if="dizimo.pix_qr"
                 class="pix-qr__img"
-                :src="dizimo.pix_qr_url"
-                :alt="dizimo.pix_qr_alt"
+                :src="dizimo.pix_qr.src"
+                :alt="dizimo.pix_qr.alt"
                 width="200"
                 height="200"
               >
@@ -40,18 +40,20 @@ const base = import.meta.env.BASE_URL
                 v-else
                 class="pix-qr__placeholder"
                 role="img"
-                :aria-label="`${dizimo.pix_qr_label} (a confirmar)`"
+                aria-label="QR Code do PIX em breve"
               >
                 <v-icon icon="mdi-qrcode" size="96" aria-hidden="true" />
-                <span>{{ dizimo.pix_qr_label }}</span>
+                <span>QR Code PIX</span>
               </div>
             </div>
-            <p class="pix-card__hint">{{ dizimo.pix_qr_hint }}</p>
+            <p v-if="dizimo.pix_qr" class="pix-card__hint">
+              Abra o app do seu banco e escaneie o código.
+            </p>
 
             <p v-if="dizimo.pix_favorecido" class="pix-card__favorecido">
               Favorecido: <strong>{{ dizimo.pix_favorecido }}</strong>
             </p>
-            <p class="pix-card__note">{{ dizimo.pix_note }}</p>
+            <p class="pix-card__note">Para ser dizimista, preencha a ficha na secretaria.</p>
           </div>
         </v-col>
       </v-row>

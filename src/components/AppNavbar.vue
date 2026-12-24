@@ -401,8 +401,8 @@ watch(
             :href="contact.instagram_url"
             target="_blank"
             rel="noopener noreferrer"
-            :aria-label="contact.instagram_label || 'Instagram'"
-            :title="contact.instagram_label || 'Instagram'"
+            aria-label="Instagram"
+            title="Instagram"
           >
             <v-icon icon="mdi-instagram" size="20" />
           </a>
@@ -412,8 +412,8 @@ watch(
             :href="contact.youtube_url"
             target="_blank"
             rel="noopener noreferrer"
-            :aria-label="contact.youtube_label || 'YouTube'"
-            :title="contact.youtube_label || 'YouTube'"
+            aria-label="YouTube"
+            title="YouTube"
           >
             <v-icon icon="mdi-youtube" size="22" />
           </a>

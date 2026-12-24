@@ -57,6 +57,25 @@ function caminhoNode() {
   return node
 }
 
+/** Traz as melhorias do sistema antes de ligar e, se houver alguma, recomeça já com elas. */
+function atualizar() {
+  if (process.env.PAINEL_ATUALIZADO) return
+  const git = (...args) => spawnSync('git', args, { cwd: RAIZ, encoding: 'utf8' })
+  const antes = git('rev-parse', 'HEAD').stdout
+  if (git('pull', '--rebase', '--autostash').status !== 0) {
+    avisar('Sem atualização agora (confira a internet). Seguindo com a versão atual.')
+    return
+  }
+  if (git('rev-parse', 'HEAD').stdout === antes) return
+  avisar('Sistema atualizado.')
+  spawnSync(process.execPath, ['install'], { cwd: RAIZ, stdio: 'ignore' })
+  const r = spawnSync(process.execPath, process.argv.slice(1), {
+    stdio: 'inherit',
+    env: { ...process.env, PAINEL_ATUALIZADO: '1' },
+  })
+  process.exit(r.status ?? 1)
+}
+
 async function noAr(config) {
   try {
     return (await fetch(`${config.url}/server/ping`)).ok
@@ -124,18 +143,20 @@ function abrirNavegador(url) {
 
 try {
   process.chdir(RAIZ)
+  atualizar()
   criarEnv()
   instalar()
   const config = lerConfig()
   await ligar(config)
-  await configurar(config)
+  const criadas = await configurar(config)
+  if (criadas.length) avisar(`Criado no painel: ${criadas.join(', ')}.`)
 
   console.log(`
   Painel ligado:  http://localhost:8055
-  As notícias publicadas vão para o site a cada ${config.intervalo} minutos.
+  O que você salvar vai para o site a cada ${config.intervalo} minutos.
   Deixe esta janela aberta. Para desligar, feche-a: o site continua no ar.
 `)
-  abrirNavegador('http://localhost:8055/admin/content/noticias')
+  abrirNavegador('http://localhost:8055/admin/content')
 
   let ultima = ''
   for (;;) {

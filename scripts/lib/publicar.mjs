@@ -40,16 +40,16 @@ function conferirRepositorio() {
 
 let wranglerPendente = false
 
-/** Copia as notícias do painel, monta o site e envia. Devolve uma frase com o resultado. */
+/** Copia o conteúdo do painel, monta o site e envia. Devolve uma frase com o resultado. */
 export async function publicar(config, { permitirVazio = false, semEnviar = false } = {}) {
   const ramo = semEnviar ? null : conferirRepositorio()
   const total = await sincronizar(config, { permitirVazio })
-  if (semEnviar) return `${total} notícias copiadas. Confira com: bun dev`
+  if (semEnviar) return `Conteúdo copiado, com ${total} notícias. Confira com: bun dev`
 
   if (git('status', '--porcelain', '--', ...CONTEUDO)) {
     rodar('bun', ['run', 'build']) // se o site quebrar, nada é enviado
     git('add', '-A', '--', ...CONTEUDO)
-    git('commit', '-m', 'Atualiza notícias', '--', ...CONTEUDO)
+    git('commit', '-m', 'Atualiza conteúdo do painel', '--', ...CONTEUDO)
   }
   const enviar = git('rev-list', '--count', `origin/${ramo}..HEAD`) !== '0'
   if (enviar) {
@@ -60,5 +60,5 @@ export async function publicar(config, { permitirVazio = false, semEnviar = fals
     rodar('bunx', ['wrangler', 'deploy'], { mostrar: true })
     wranglerPendente = false
   }
-  return enviar ? `Enviado: ${total} notícias. O ${RAMOS[ramo]} atualiza em 1 ou 2 minutos.` : 'Nada mudou.'
+  return enviar ? `Enviado (${total} notícias e o restante do conteúdo). O ${RAMOS[ramo]} atualiza em 1 ou 2 minutos.` : 'Nada mudou.'
 }

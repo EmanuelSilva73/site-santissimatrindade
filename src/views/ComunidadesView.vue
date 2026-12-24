@@ -1,5 +1,4 @@
 <script setup>
-import { computed } from 'vue'
 import { comunidades, comunidadesPage, contact, site } from '../data/site'
 import PageHeader from '../components/PageHeader.vue'
 
@@ -10,18 +9,6 @@ const breadcrumbs = [
   { label: page.breadcrumb_parent },
   { label: page.breadcrumb_label },
 ]
-
-/** Trechos entre colchetes são placeholders (texto a confirmar). */
-const isPlaceholder = (text) => typeof text === 'string' && text.includes('[')
-
-const sorted = computed(() => [...comunidades].sort((a, b) => a.sort - b.sort))
-
-const isMatriz = (c) => c.tipo === 'Igreja Matriz'
-
-/** Sem maps_url → busca no Google Maps pelo nome + Teresina. */
-const mapsUrl = (c) =>
-  c.maps_url ||
-  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${c.nome} ${site.city} ${site.state}`)}`
 </script>
 
 <template>
@@ -39,67 +26,65 @@ const mapsUrl = (c) =>
 
       <div class="comunidades">
         <article
-          v-for="(c, i) in sorted"
+          v-for="(c, i) in comunidades"
           :id="c.slug"
           :key="c.id"
           class="comunidade card-surface"
-          :class="{ 'comunidade--reverse': i % 2 === 1, 'comunidade--matriz': isMatriz(c) }"
+          :class="{ 'comunidade--reverse': i % 2 === 1, 'comunidade--matriz': c.matriz }"
         >
           <div class="comunidade-media">
-            <img v-if="c.foto_url" :src="c.foto_url" :alt="c.foto_alt" loading="lazy">
-            <div v-else class="comunidade-placeholder photo-placeholder" role="img" :aria-label="c.foto_alt">
-              <v-icon :icon="c.icone" size="72" aria-hidden="true" />
-              <span>{{ page.foto_placeholder_label }}</span>
+            <img v-if="c.foto" :src="c.foto.src" :alt="c.foto.alt" loading="lazy">
+            <div v-else class="comunidade-placeholder photo-placeholder" aria-hidden="true">
+              <v-icon :icon="c.matriz ? 'mdi-church' : 'mdi-church-outline'" size="72" aria-hidden="true" />
             </div>
           </div>
 
           <div class="comunidade-body">
-            <span class="tipo-chip" :class="{ 'tipo-chip--matriz': isMatriz(c) }">
-              <v-icon :icon="isMatriz(c) ? 'mdi-cross' : 'mdi-church-outline'" size="14" aria-hidden="true" />
-              {{ c.tipo }}
+            <span class="tipo-chip" :class="{ 'tipo-chip--matriz': c.matriz }">
+              <v-icon :icon="c.matriz ? 'mdi-cross' : 'mdi-church-outline'" size="14" aria-hidden="true" />
+              {{ c.matriz ? 'Igreja Matriz' : 'Comunidade' }}
             </span>
 
-            <h2 class="comunidade-nome">{{ c.nome }}</h2>
+            <h2 class="comunidade-nome">{{ c.titulo }}</h2>
             <p v-if="c.padroeiro" class="comunidade-padroeiro">
               {{ page.padroeiro_label }}: {{ c.padroeiro }}
             </p>
-            <p class="comunidade-desc" :class="{ 'is-placeholder': isPlaceholder(c.descricao) }">
+            <p v-if="c.descricao" class="comunidade-desc">
               {{ c.descricao }}
             </p>
 
             <dl class="info-list">
-              <div class="info-item">
+              <div v-if="c.endereco" class="info-item">
                 <dt>
                   <v-icon icon="mdi-map-marker-outline" size="18" aria-hidden="true" />
                   {{ page.endereco_label }}
                 </dt>
-                <dd :class="{ 'is-placeholder': isPlaceholder(c.endereco) }">
-                  {{ c.endereco }}<template v-if="c.bairro"><br>{{ c.bairro }}</template>
+                <dd>
+                  {{ c.endereco }}
                 </dd>
               </div>
 
-              <div class="info-item">
+              <div v-if="c.missas.length" class="info-item">
                 <dt>
                   <v-icon icon="mdi-clock-outline" size="18" aria-hidden="true" />
                   {{ page.missas_label }}
                 </dt>
                 <dd>
-                  <ul v-if="c.missas?.length" class="missas">
-                    <li v-for="m in c.missas" :key="m.dia" :class="{ 'missas__item--vazio': m.sem_missa }">
+                  <ul class="missas">
+                    <li v-for="m in c.missas" :key="m.dia" :class="{ 'missas__item--vazio': m.vazio }">
                       <span class="missas__dia">{{ m.dia }}</span>
                       <span class="missas__hora">{{ m.horario }}</span>
                     </li>
                   </ul>
-                  <span v-else class="is-placeholder">[A confirmar com a secretaria]</span>
                 </dd>
               </div>
 
-              <div class="info-item">
+              <div v-if="c.festa_padroeiro" class="info-item">
                 <dt>
                   <v-icon icon="mdi-party-popper" size="18" aria-hidden="true" />
                   {{ page.festa_label }}
                 </dt>
-                <dd :class="{ 'is-placeholder': isPlaceholder(c.festa_padroeiro) }">
+                <dd>
                   {{ c.festa_padroeiro }}
                 </dd>
               </div>
@@ -107,11 +92,11 @@ const mapsUrl = (c) =>
 
             <div class="comunidade-actions">
               <v-btn
-                :class="isMatriz(c) ? 'btn-primary' : 'btn-outline'"
-                :variant="isMatriz(c) ? 'flat' : 'outlined'"
+                :class="c.matriz ? 'btn-primary' : 'btn-outline'"
+                :variant="c.matriz ? 'flat' : 'outlined'"
                 size="large"
                 prepend-icon="mdi-map-marker-radius-outline"
-                :href="mapsUrl(c)"
+                :href="c.maps_url"
                 target="_blank"
                 rel="noopener"
               >
@@ -151,10 +136,6 @@ const mapsUrl = (c) =>
   padding: 20px 0 64px;
 }
 
-.is-placeholder {
-  font-style: italic;
-  color: var(--parish-muted) !important;
-}
 
 .comunidades {
   display: flex;

@@ -72,6 +72,21 @@ No Linux: `git clone`, `bun install` e `bun run painel`.
 3. O site é atualizado sozinho a cada 10 minutos. Para enviar na hora: `bun run publicar`.
 4. Para desligar, feche a janela. O site continua no ar.
 
+**O que se edita no painel**
+
+| Pasta | Coleção | Para quê |
+| --- | --- | --- |
+| Dia a dia | Notícias | Notícias e avisos |
+| | Celebrações especiais | Natal, padroeiro, tríduos. Somem depois da data |
+| | Banners | Destaques do topo. Arraste para ordenar |
+| | Horários fixos | Missas, confissões e orações. Alimentam o site inteiro |
+| A paróquia | Dados da paróquia | Telefone, endereço, redes, história, dízimo e PIX |
+| | Igrejas e comunidades | Matriz e comunidades |
+| | Sacramentos, Pastorais, Párocos, Linha do tempo | Páginas institucionais |
+
+Campo vazio não aparece no site: não escreva "a confirmar". O desenho das coleções está em
+`scripts/lib/colecoes.mjs`; ao abrir o painel, o que faltar é criado, sem mexer no conteúdo.
+
 - Só aparece no site a notícia **Publicada** e com data que já passou.
 - Para tirar do ar, mude para **Arquivada**.
 - Quem publica no ramo `main` atualiza o site oficial; no `noticias-directus`, só o link de prévia.
@@ -99,7 +114,7 @@ isso, as cópias ficam no mesmo disco e se perdem junto com ele.
 ```
 src/
   components/   # Navbar, seções e rodapé
-  data/         # Conteúdo e links do site
+  data/         # Rótulos, menus e agenda; conteudo/ é gerado pelo painel
   plugins/      # Vuetify
   router/       # vue-router (âncoras da landing)
   styles/       # CSS global

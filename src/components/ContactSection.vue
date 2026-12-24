@@ -1,6 +1,8 @@
 <script setup>
 import { ref } from 'vue'
-import { prayerRequest, contact } from '../data/site'
+import { comunidades, contact, prayerRequest, site } from '../data/site'
+
+const outrasIgrejas = comunidades.filter((c) => !c.matriz)
 
 const name = ref('')
 const request = ref('')
@@ -68,13 +70,13 @@ function submit() {
           <div class="panel card-surface">
             <h2 class="panel-title">{{ contact.title }}</h2>
 
-            <div class="map-placeholder" role="img" :aria-label="contact.map_label">
-              <span class="map-placeholder__tag">{{ contact.map_label }}</span>
+            <div class="map-placeholder" role="img" aria-label="Localização da Igreja Matriz">
+              <span class="map-placeholder__tag">Mapa do Google</span>
               <v-icon icon="mdi-map-marker" size="36" class="map-placeholder__pin" aria-hidden="true" />
               <div class="map-placeholder__bar">
                 <div>
-                  <p class="map-placeholder__name">{{ contact.map_name }}</p>
-                  <p class="map-placeholder__addr">{{ contact.map_address_short }}</p>
+                  <p class="map-placeholder__name">{{ site.name }}</p>
+                  <p class="map-placeholder__addr">{{ contact.address_lines[0] }}</p>
                 </div>
                 <a
                   class="text-link"
@@ -82,7 +84,7 @@ function submit() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  {{ contact.maps_link_label }}
+                  Ver no Google Maps
                 </a>
               </div>
             </div>
@@ -94,11 +96,11 @@ function submit() {
               </template>
             </p>
             <p class="contact-meta">
-              {{ contact.phone_label }}:
+              Secretaria:
               <a class="text-link" :href="contact.phone_href">{{ contact.phone }}</a>
             </p>
-            <p class="contact-meta">
-              {{ contact.instagram_label }}:
+            <p v-if="contact.instagram" class="contact-meta">
+              Instagram:
               <a
                 class="text-link"
                 :href="contact.instagram_url"
@@ -118,7 +120,7 @@ function submit() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {{ contact.route_label }}
+                Traçar rota
               </v-btn>
               <v-btn
                 class="btn-outline"
@@ -126,17 +128,16 @@ function submit() {
                 size="large"
                 :href="contact.phone_href"
               >
-                {{ contact.call_label }}
+                Ligar para a secretaria
               </v-btn>
             </div>
 
-            <h3 class="contact-sub contact-sub--gold">{{ contact.communities_title }}</h3>
+            <h3 class="contact-sub contact-sub--gold">Comunidades</h3>
             <ul class="comm-notes">
-              <li v-for="c in contact.communities" :key="c.name">
+              <li v-for="c in outrasIgrejas" :key="c.id">
                 <RouterLink class="comm-link" :to="`/comunidades#${c.slug}`">
-                  <strong>{{ c.name }}:</strong>
-                </RouterLink>
-                {{ c.note }}
+                  <strong>{{ c.nome }}</strong>
+                </RouterLink><template v-if="c.resumo_missas">: missa {{ c.resumo_missas }}.</template>
               </li>
             </ul>
           </div>

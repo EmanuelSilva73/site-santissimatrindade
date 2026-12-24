@@ -1,146 +1,147 @@
-// Cria a coleção "noticias" no Directus e importa as notícias que já estão no site.
-// Pode rodar de novo sem risco: o que já existe é mantido.
-import { readFileSync } from 'node:fs'
+// Cria no Directus o que faltar do desenho em colecoes.mjs e coloca o conteúdo inicial.
+// Pode rodar sempre: o que já existe é mantido, e o conteúdo nunca é sobrescrito.
+import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
-import { RAIZ, api } from './config.mjs'
+import { PASTA_DIRECTUS, RAIZ, api } from './config.mjs'
+import { COLECOES, COLUNAS, ORDEM_LISTA, PASTAS, RELACOES } from './colecoes.mjs'
 
-const CATEGORIAS = [
-  'Avisos', 'Caridade', 'Catequese', 'Comunidades', 'Dízimo', 'Eventos',
-  'Igreja', 'Pastorais', 'Sacramentos', 'Secretaria',
-]
-const opcoes = (lista) => lista.map((v) => ({ text: v, value: v }))
-const nome = (translation) => [{ language: 'pt-BR', translation }]
+const PASTA_INICIAL = path.join(PASTA_DIRECTUS, 'inicial')
 
-const campo = (field, type, rotulo, meta = {}, schema = {}) => ({
-  field,
-  type,
-  schema,
-  meta: { translations: nome(rotulo), width: 'full', ...meta },
-})
-
-const COLECAO = {
-  collection: 'noticias',
-  schema: {},
-  meta: {
-    icon: 'newspaper',
-    translations: [
-      { language: 'pt-BR', translation: 'Notícias', singular: 'Notícia', plural: 'Notícias' },
-    ],
-    display_template: '{{titulo}}',
-    archive_field: 'status',
-    archive_value: 'arquivada',
-    unarchive_value: 'rascunho',
-    sort_field: null,
-  },
-  fields: [
-    {
-      field: 'id',
-      type: 'integer',
-      schema: { is_primary_key: true, has_auto_increment: true },
-      meta: { hidden: true, readonly: true },
-    },
-    campo('titulo', 'string', 'Título', { interface: 'input', required: true }, { is_nullable: false }),
-    campo('status', 'string', 'Situação', {
-      interface: 'select-dropdown',
-      width: 'half',
-      note: 'Só "Publicada" aparece no site.',
-      options: {
-        choices: [
-          { text: 'Rascunho', value: 'rascunho' },
-          { text: 'Publicada', value: 'publicada' },
-          { text: 'Arquivada', value: 'arquivada' },
-        ],
-      },
-    }, { default_value: 'rascunho', is_nullable: false }),
-    campo('data_publicacao', 'dateTime', 'Data e hora', {
-      interface: 'datetime',
-      width: 'half',
-      note: 'Vazio = agora. Uma data futura agenda a notícia.',
-    }),
-    campo('categoria', 'string', 'Categoria', {
-      interface: 'select-dropdown',
-      width: 'half',
-      required: true,
-      options: { choices: opcoes(CATEGORIAS), allowOther: true },
-    }, { default_value: 'Avisos' }),
-    campo('autor', 'string', 'Autor', { interface: 'input', width: 'half' }, {
-      default_value: 'Secretaria paroquial',
-    }),
-    campo('resumo', 'text', 'Resumo', {
-      interface: 'input-multiline',
-      note: 'Uma ou duas frases, exibidas no cartão da notícia.',
-      options: { softLength: 160 },
-    }),
-    campo('foto', 'uuid', 'Foto de capa', { interface: 'file-image', special: ['file'] }),
-    campo('foto_descricao', 'string', 'Descrição da foto', {
-      interface: 'input',
-      note: 'Lida em voz alta para pessoas cegas. Ex.: "Fiéis na procissão".',
-    }),
-    campo('texto', 'text', 'Texto', {
-      interface: 'input-rich-text-html',
-      required: true,
-      options: {
-        toolbar: [
-          'bold', 'italic', 'h2', 'h3', 'bullist', 'numlist', 'blockquote',
-          'customLink', 'customImage', 'removeformat', 'undo', 'redo', 'fullscreen',
-        ],
-      },
-    }),
-    campo('slug', 'string', 'Endereço da página', {
-      interface: 'input',
-      note: 'Preenchido sozinho na primeira publicação. Não mude depois de divulgar o link.',
-      options: { slug: true },
-    }, { is_unique: true }),
-  ],
+async function enviarFoto(config, arquivo, descricao) {
+  const form = new FormData()
+  form.append('title', descricao)
+  form.append('description', descricao)
+  const bytes = readFileSync(path.join(PASTA_INICIAL, arquivo))
+  form.append('file', new Blob([bytes], { type: 'image/webp' }), arquivo)
+  const r = await fetch(`${config.url}/files`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${config.token}` },
+    body: form,
+  })
+  if (!r.ok) throw new Error(`Não enviou a imagem ${arquivo}: ${await r.text()}`)
+  return (await r.json()).data.id
 }
 
-async function existeColecao(config) {
-  try {
-    await api(config, '/collections/noticias')
-    return true
-  } catch (erro) {
-    if (erro.status === 403 || erro.status === 404) return false
-    throw erro
+function noticiasDoSite() {
+  const pasta = path.join(RAIZ, 'src/data/conteudo')
+  const lista = JSON.parse(readFileSync(path.join(pasta, 'noticias.json'), 'utf8'))
+  return lista
+    .map((n) => {
+      const [dia, mes, ano] = n.date.split('/')
+      const texto = JSON.parse(readFileSync(path.join(pasta, 'noticias', `${n.slug}.json`), 'utf8'))
+      return {
+        titulo: n.title,
+        slug: n.slug,
+        status: 'publicada',
+        data_publicacao: `${ano}-${mes}-${dia}T${n.time.replace('h', ':')}:00`,
+        categoria: n.category,
+        autor: n.author,
+        resumo: n.excerpt,
+        texto: texto.html,
+      }
+    })
+    .reverse() // as mais antigas primeiro, para os ids seguirem a ordem das datas
+}
+
+async function colocarConteudo(config, colecao, inicial) {
+  const { collection } = colecao
+  if (collection === 'paroquia') {
+    await api(config, '/items/paroquia', { method: 'PATCH', body: inicial.paroquia })
+    return
+  }
+  let itens = collection === 'noticias' ? noticiasDoSite() : inicial[collection] || []
+  if (colecao.meta.sort_field) itens = itens.map((item, i) => ({ ...item, ordem: i + 1 }))
+  if (collection === 'horarios') {
+    const igrejas = await api(config, '/items/comunidades?fields=id,nome&limit=-1')
+    const ids = new Map(igrejas.map((c) => [c.nome, c.id]))
+    itens = itens.map((h) => ({ ...h, igreja: ids.get(h.igreja) }))
+  }
+  if (collection === 'banners') {
+    itens = await Promise.all(
+      itens.map(async ({ foto_descricao, ...b }) =>
+        b.foto && existsSync(path.join(PASTA_INICIAL, b.foto))
+          ? { ...b, foto: await enviarFoto(config, b.foto, foto_descricao) }
+          : b,
+      ),
+    )
+  }
+  if (itens.length) await api(config, `/items/${collection}`, { method: 'POST', body: itens })
+}
+
+/** Ajusta rótulos, dicas e opções de campos já criados, sem tocar no conteúdo. */
+async function atualizarAparencia(config, colecao) {
+  const { collection, meta, fields } = colecao
+  await api(config, `/collections/${collection}`, { method: 'PATCH', body: { meta } })
+  const existentes = new Map(
+    (await api(config, `/fields/${collection}`)).map((f) => [f.field, f]),
+  )
+  for (const [i, f] of fields.entries()) {
+    const novo = { ...f, meta: { ...f.meta, sort: i + 1 } }
+    if (existentes.has(f.field)) {
+      await api(config, `/fields/${collection}/${f.field}`, { method: 'PATCH', body: { meta: novo.meta } })
+    } else {
+      await api(config, `/fields/${collection}`, { method: 'POST', body: novo })
+    }
   }
 }
 
-/** Devolve true se criou a coleção agora, false se ela já existia. */
+/** Devolve os nomes das coleções criadas agora. */
 export async function configurar(config) {
-  if (await existeColecao(config)) return false
+  const existentes = new Set((await api(config, '/collections')).map((c) => c.collection))
+  for (const pasta of PASTAS) {
+    if (!existentes.has(pasta.collection)) await api(config, '/collections', { method: 'POST', body: pasta })
+  }
 
-  await api(config, '/collections', { method: 'POST', body: COLECAO })
-  await api(config, '/relations', {
-    method: 'POST',
-    body: {
-      collection: 'noticias',
-      field: 'foto',
-      related_collection: 'directus_files',
-      schema: { on_delete: 'SET NULL' },
-    },
-  })
-  await api(config, '/settings', {
-    method: 'PATCH',
-    body: { project_name: 'Paróquia Santíssima Trindade', default_language: 'pt-BR' },
-  })
-
-  const pasta = path.join(RAIZ, 'src/data/conteudo')
-  const lista = JSON.parse(readFileSync(path.join(pasta, 'noticias.json'), 'utf8'))
-  const itens = lista.map((n) => {
-    const [dia, mes, ano] = n.date.split('/')
-    const { html } = JSON.parse(readFileSync(path.join(pasta, 'noticias', `${n.slug}.json`), 'utf8'))
-    return {
-      titulo: n.title,
-      slug: n.slug,
-      status: 'publicada',
-      data_publicacao: `${ano}-${mes}-${dia}T${n.time.replace('h', ':')}:00`,
-      categoria: n.category,
-      autor: n.author,
-      resumo: n.excerpt,
-      texto: html,
+  const criadas = []
+  for (const colecao of COLECOES) {
+    if (existentes.has(colecao.collection)) {
+      await atualizarAparencia(config, colecao)
+      continue
     }
-  })
-  // As mais antigas primeiro, para os ids seguirem a ordem das datas
-  if (itens.length) await api(config, '/items/noticias', { method: 'POST', body: itens.reverse() })
-  console.log(`Formulário criado, com ${itens.length} notícias importadas do site.`)
-  return true
+    const fields = colecao.fields.map((f, i) => ({ ...f, meta: { ...f.meta, sort: i + 1 } }))
+    await api(config, '/collections', { method: 'POST', body: { ...colecao, fields } })
+    criadas.push(colecao)
+  }
+
+  const relacoes = new Set((await api(config, '/relations')).map((r) => `${r.collection}.${r.field}`))
+  for (const relacao of RELACOES) {
+    if (!relacoes.has(`${relacao.collection}.${relacao.field}`)) {
+      await api(config, '/relations', { method: 'POST', body: relacao })
+    }
+  }
+
+  // Colunas padrão das listas; a visão que cada pessoa arrumar para si continua valendo.
+  const visoes = await api(config, '/presets?limit=-1&fields=collection&filter[user][_null]=true')
+  const comVisao = new Set(visoes.map((v) => v.collection))
+  for (const [collection, colunas] of Object.entries(COLUNAS)) {
+    if (comVisao.has(collection)) continue
+    const colecao = COLECOES.find((c) => c.collection === collection)
+    await api(config, '/presets', {
+      method: 'POST',
+      body: {
+        collection,
+        layout: 'tabular',
+        layout_query: {
+          tabular: {
+            fields: colunas.map(([campo]) => campo),
+            sort: ORDEM_LISTA[collection] || [colecao.meta.sort_field],
+            page: 1,
+          },
+        },
+        layout_options: { tabular: { widths: Object.fromEntries(colunas) } },
+      },
+    })
+  }
+
+  // Só coleções recém-criadas recebem conteúdo: o que a paróquia apagar não volta.
+  const inicial = JSON.parse(readFileSync(path.join(PASTA_INICIAL, 'conteudo.json'), 'utf8'))
+  for (const colecao of criadas) await colocarConteudo(config, colecao, inicial)
+
+  if (criadas.length) {
+    await api(config, '/settings', {
+      method: 'PATCH',
+      body: { project_name: 'Paróquia Santíssima Trindade', default_language: 'pt-BR' },
+    })
+  }
+  return criadas.map((c) => c.meta.translations[0].translation)
 }

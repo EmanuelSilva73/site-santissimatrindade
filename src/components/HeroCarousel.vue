@@ -1,17 +1,16 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
-import { heroCarousel } from '../data/site'
+import { banners as slides } from '../data/agenda'
 
-// Data de hoje em Teresina: um banner com `ate` sai do ar sozinho depois do evento
-const hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Fortaleza' })
-const slides = heroCarousel.slides.filter((s) => !s.ate || s.ate >= hoje)
+const INTERVALO = 7000
+
 const current = ref(0)
 const paused = ref(false)
 const hovering = ref(false)
 let timer = null
 
 const slide = computed(() => slides[current.value])
-const shouldRun = computed(() => !paused.value && !hovering.value)
+const shouldRun = computed(() => slides.length > 1 && !paused.value && !hovering.value)
 
 function goTo(index) {
   current.value = (index + slides.length) % slides.length
@@ -42,7 +41,7 @@ function restartTimer() {
   if (shouldRun.value) {
     timer = setInterval(() => {
       current.value = (current.value + 1) % slides.length
-    }, heroCarousel.autoplay_ms)
+    }, INTERVALO)
   }
 }
 
@@ -51,13 +50,14 @@ watch(shouldRun, restartTimer)
 onMounted(restartTimer)
 onUnmounted(clearTimer)
 
-function linkAttrs(btn) {
-  if (!btn) return {}
-  if (btn.external) {
-    return { href: btn.href, target: '_blank', rel: 'noopener noreferrer' }
-  }
-  return { href: btn.href }
-}
+/** Segundo botão: sempre os horários, a não ser que o primeiro já leve até eles. */
+const segundoBotao = (s) =>
+  s.botao?.link === '/#horarios'
+    ? { texto: 'Como chegar', link: '/#contato' }
+    : { texto: 'Ver horários de missa', link: '/#horarios' }
+
+const linkAttrs = (link) =>
+  link.startsWith('/') ? { to: link, active: false } : { href: link, target: '_blank', rel: 'noopener noreferrer' }
 </script>
 
 <template>
@@ -71,30 +71,31 @@ function linkAttrs(btn) {
   >
     <div class="container hero-grid">
       <div class="hero-copy">
-        <span class="selo" :class="{ 'selo--solid': slide.id === 1 }">{{ slide.selo }}</span>
+        <span v-if="slide.etiqueta" class="selo">{{ slide.etiqueta }}</span>
         <h1 class="hero-title">{{ slide.titulo }}</h1>
-        <p class="hero-text">{{ slide.texto }}</p>
+        <p v-if="slide.texto" class="hero-text">{{ slide.texto }}</p>
 
         <div class="hero-actions">
           <v-btn
+            v-if="slide.botao"
             class="btn-primary"
             variant="flat"
             size="large"
-            v-bind="linkAttrs(slide.botao_principal)"
+            v-bind="linkAttrs(slide.botao.link)"
           >
-            {{ slide.botao_principal.label }}
+            {{ slide.botao.texto }}
           </v-btn>
           <v-btn
             class="btn-outline"
             variant="outlined"
             size="large"
-            v-bind="linkAttrs(slide.botao_secundario)"
+            v-bind="linkAttrs(segundoBotao(slide).link)"
           >
-            {{ slide.botao_secundario.label }}
+            {{ segundoBotao(slide).texto }}
           </v-btn>
         </div>
 
-        <div class="hero-controls" role="group" aria-label="Controles do carrossel">
+        <div v-if="slides.length > 1" class="hero-controls" role="group" aria-label="Controles do carrossel">
           <button type="button" class="ctrl-btn" aria-label="Banner anterior" @click="prev">
             <v-icon icon="mdi-chevron-left" size="22" />
           </button>
@@ -111,7 +112,7 @@ function linkAttrs(btn) {
               :class="{ 'dot--active': i === current }"
               role="tab"
               :aria-selected="i === current"
-              :aria-label="`Banner ${i + 1}: ${s.selo}`"
+              :aria-label="`Banner ${i + 1}: ${s.titulo}`"
               @click="goTo(i)"
             />
           </div>
@@ -128,21 +129,22 @@ function linkAttrs(btn) {
       </div>
 
       <div class="hero-visual">
-        <img v-if="slide.foto.src" class="hero-photo" :src="slide.foto.src" :alt="slide.foto.alt" />
-        <div v-else class="hero-photo photo-placeholder" role="img" :aria-label="slide.foto.alt">
-          <span>{{ slide.foto.label }}</span>
+        <img v-if="slide.foto" class="hero-photo" :src="slide.foto.src" :alt="slide.foto.alt" />
+        <div v-else class="hero-photo photo-placeholder" aria-hidden="true">
+          <v-icon icon="mdi-cross" size="72" />
         </div>
 
         <aside
+          v-if="slide.cartao"
           class="hero-card card-surface"
-          :class="{ 'hero-card--times': slide.cartao.horarios }"
-          :aria-label="slide.cartao.destaque">
-          <p class="hero-card__top">
+          :class="{ 'hero-card--times': slide.cartao.horarios.length }"
+        >
+          <p v-if="slide.cartao.topo" class="hero-card__top">
             <span class="hero-card__dot" aria-hidden="true" />
-            {{ slide.cartao.linha_cima }}
+            {{ slide.cartao.topo }}
           </p>
-          <h2 class="hero-card__title">{{ slide.cartao.destaque }}</h2>
-          <ul v-if="slide.cartao.horarios" class="hero-times">
+          <h2 v-if="slide.cartao.titulo" class="hero-card__title">{{ slide.cartao.titulo }}</h2>
+          <ul v-if="slide.cartao.horarios.length" class="hero-times">
             <li v-for="h in slide.cartao.horarios" :key="h.nome" class="hero-times__row">
               <span>
                 <span class="hero-times__name">{{ h.nome }}</span>
@@ -153,19 +155,7 @@ function linkAttrs(btn) {
               </span>
             </li>
           </ul>
-          <p v-if="slide.cartao.complemento" class="hero-card__comp">
-            {{ slide.cartao.complemento }}
-          </p>
-          <p v-if="slide.cartao.rotulo_info" class="hero-card__info">
-            {{ slide.cartao.rotulo_info }}
-          </p>
-          <a
-            v-if="slide.cartao.link"
-            class="text-link hero-card__link"
-            v-bind="linkAttrs(slide.cartao.link)"
-          >
-            {{ slide.cartao.link.label }}
-          </a>
+          <p v-for="linha in slide.cartao.linhas" :key="linha" class="hero-card__comp">{{ linha }}</p>
         </aside>
       </div>
     </div>
@@ -199,7 +189,7 @@ function linkAttrs(btn) {
   font-weight: 600;
   line-height: 1.08;
   color: var(--parish-navy);
-  white-space: pre-line;
+  text-wrap: balance;
 }
 
 .hero-text {
@@ -300,6 +290,8 @@ function linkAttrs(btn) {
 
 .hero-photo.photo-placeholder {
   display: flex;
+  padding-bottom: 20%;
+  color: rgba(122, 36, 48, 0.35);
 }
 
 .hero-card {
@@ -339,8 +331,7 @@ function linkAttrs(btn) {
   line-height: 1.2;
 }
 
-.hero-card__comp,
-.hero-card__info {
+.hero-card__comp {
   margin: 0 0 8px;
   font-size: 0.92rem;
   line-height: 1.45;
@@ -406,12 +397,6 @@ function linkAttrs(btn) {
   font-size: 1.3rem;
   font-weight: 700;
   line-height: 1.3;
-}
-
-.hero-card__link {
-  display: inline-block;
-  margin-top: 6px;
-  font-size: 0.92rem;
 }
 
 @media (max-width: 960px) {
