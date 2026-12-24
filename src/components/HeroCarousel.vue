@@ -146,7 +146,7 @@ function linkAttrs(btn) {
             <li v-for="h in slide.cartao.horarios" :key="h.nome" class="hero-times__row">
               <span>
                 <span class="hero-times__name">{{ h.nome }}</span>
-                <span class="hero-times__day">{{ h.dia }}</span>
+                <span v-if="h.dia" class="hero-times__day">{{ h.dia }}</span>
               </span>
               <span class="hero-times__hours">
                 <span v-for="hora in h.horas" :key="hora" class="hero-times__hour">{{ hora }}</span>
