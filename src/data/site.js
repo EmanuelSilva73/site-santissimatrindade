@@ -50,93 +50,57 @@ export const navLinks = [
   { id: 'dizimo', label: 'Dízimo', href: '/#dizimo', highlight: true },
 ]
 
-/** Banners dinâmicos do topo — autoplay 7s, pausa no hover / botão */
+/**
+ * Banners do topo. Cada um diz uma coisa só: título, uma frase, datas/horários e um botão.
+ * - aba: nome curto na barra de seleção
+ * - horarios: [{ dia, hora }]. Texto entre colchetes = ainda a confirmar
+ * - ate: 'AAAA-MM-DD', último dia em que o banner aparece (opcional)
+ * - foto.src: ilustração provisória; troque pela foto (ex.: '/banners/natal.jpg')
+ * - tom: 'vinho' | 'azul' | 'claro'
+ */
 export const heroCarousel = {
-  autoplay_ms: 7000,
+  autoplay_ms: 8000,
   slides: [
     {
-      id: 1,
-      selo: 'Boas-vindas',
-      titulo: 'Em nome do Pai\ne do Filho e do\nEspírito Santo.',
-      texto:
-        'Uma comunidade de fé no bairro Primavera, zona Norte de Teresina. As portas estão abertas: venha rezar conosco.',
-      botao_principal: { label: 'Ver horários de missa', href: '/#horarios' },
-      botao_secundario: { label: 'Como Chegar', href: '/#contato' },
-      foto: {
-        alt: 'Interior da Igreja Matriz durante a celebração',
-        label: 'Foto — interior da Matriz',
-      },
-      cartao: {
-        linha_cima: 'Hoje, sexta-feira, 2 de outubro',
-        destaque: 'Missa às 18h',
-        complemento: 'Confissões das 9h às 11h',
-        rotulo_info: 'Amanhã: missa às 7h e, na Comunidade Santa Helena, às 19h.',
-      },
+      id: 'natal',
+      aba: 'Natal',
+      tom: 'vinho',
+      ate: '2026-12-25',
+      titulo: 'Missas de Natal',
+      texto: 'Venha celebrar o nascimento de Jesus com a nossa paróquia.',
+      horarios: [
+        { dia: 'Quinta, 24 de dezembro', hora: '[horário]' },
+        { dia: 'Sexta, 25 de dezembro', hora: '[horário]' },
+      ],
+      botao: { label: 'Como chegar', to: '/#contato' },
+      foto: { src: '/banners/natal.svg', alt: 'Maria, José e o Menino Jesus na manjedoura' },
     },
     {
-      id: 2,
-      selo: 'Adoração ao Santíssimo',
+      id: 'adoracao',
+      aba: 'Adoração',
+      tom: 'azul',
       titulo: 'No colo da Trindade',
-      texto:
-        'Um momento de adoração ao Santíssimo Sacramento logo após a Santa Missa. Fique mais um pouco, em silêncio e oração, diante de Jesus Eucarístico.',
-      botao_principal: { label: 'Saiba mais', href: '/noticias' },
-      botao_secundario: { label: 'Ver horários de missa', href: '/#horarios' },
-      foto: {
-        alt: 'Ostensório com o Santíssimo Sacramento',
-        label: 'Foto — adoração ao Santíssimo',
+      texto: 'Adoração ao Santíssimo Sacramento, logo após a Santa Missa.',
+      horarios: [{ dia: '[Dia da semana]', hora: '[horário]' }],
+      botao: {
+        label: 'Saiba mais',
+        to: '/noticias/adoracao-ao-santissimo-no-colo-da-trindade',
       },
-      cartao: {
-        linha_cima: 'Depois da Santa Missa',
-        destaque: 'Adoração ao Santíssimo',
-        complemento: 'Silêncio, louvor e oração diante de Jesus Eucarístico.',
-        rotulo_info: 'Quando: [dia e horário]',
-      },
+      foto: { src: '/banners/adoracao.svg', alt: 'Ostensório com o Santíssimo Sacramento' },
     },
     {
-      id: 3,
-      selo: 'Evento da paróquia',
-      titulo: 'V Festival de Sorvete',
-      texto:
-        'Um dia de alegria e confraternização para toda a família. Venha participar!',
-      botao_principal: { label: 'Saiba mais', href: '/noticias' },
-      botao_secundario: { label: 'Ver local no mapa', href: '/#contato' },
-      foto: {
-        alt: 'Festival de sorvete da paróquia',
-        label: 'Foto — Festival de Sorvete',
-      },
-      cartao: {
-        linha_cima: '22 de novembro, a partir das 10h',
-        destaque: 'R$ 15,00',
-        complemento: 'Entrada + 4 bolas de sorvete',
-        rotulo_info: 'Local: SINTUFPI',
-      },
-    },
-    {
-      id: 4,
-      selo: 'Transmissões no YouTube',
-      titulo: 'Acompanhe a\nSanta Missa ao vivo',
-      texto:
-        'As celebrações da paróquia são transmitidas pelo nosso canal no YouTube. Inscreva-se e ative o sininho para ser avisado quando a missa começar.',
-      botao_principal: {
-        label: 'Assistir no YouTube',
-        href: 'https://www.youtube.com',
-        external: true,
-      },
-      botao_secundario: {
-        label: 'Inscrever-se no canal',
-        href: 'https://www.youtube.com',
-        external: true,
-      },
-      foto: {
-        alt: 'Fiel em oração durante a Santa Missa',
-        label: 'Foto — transmissão ao vivo',
-      },
-      cartao: {
-        linha_cima: 'Ao vivo no YouTube',
-        destaque: 'Canal da paróquia',
-        complemento: 'Paróquia Santíssima Trindade',
-        rotulo_info: 'Quando: [dias e horários das transmissões]',
-      },
+      id: 'missas',
+      aba: 'Missas',
+      tom: 'claro',
+      titulo: 'Horários de missa',
+      texto: 'Na Igreja Matriz. Às segundas não há missa.',
+      horarios: [
+        { dia: 'Domingo', hora: '7h e 19h' },
+        { dia: 'Terça a sexta', hora: '18h' },
+        { dia: 'Sábado', hora: '7h' },
+      ],
+      botao: { label: 'Ver comunidades e confissões', to: '/#horarios' },
+      foto: { src: '/banners/igreja.svg', alt: 'Igreja Matriz' },
     },
   ],
 }
