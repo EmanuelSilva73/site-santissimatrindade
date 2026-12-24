@@ -1,359 +1,360 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { heroCarousel, site } from '../data/site'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { heroCarousel } from '../data/site'
 
-// Data de hoje em Teresina, para o banner sair do ar sozinho depois do evento
+// Data de hoje em Teresina: um banner com `ate` sai do ar sozinho depois do evento
 const hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Fortaleza' })
 const slides = heroCarousel.slides.filter((s) => !s.ate || s.ate >= hoje)
-
 const current = ref(0)
 const paused = ref(false)
-const engaged = ref(false) // mouse ou foco do teclado dentro do banner
-const running = computed(() => slides.length > 1 && !paused.value && !engaged.value)
+const hovering = ref(false)
 let timer = null
 
+const slide = computed(() => slides[current.value])
+const shouldRun = computed(() => !paused.value && !hovering.value)
+
+function goTo(index) {
+  current.value = (index + slides.length) % slides.length
+  restartTimer()
+}
+
+function next() {
+  goTo(current.value + 1)
+}
+
+function prev() {
+  goTo(current.value - 1)
+}
+
+function togglePause() {
+  paused.value = !paused.value
+}
+
+function clearTimer() {
+  if (timer) {
+    clearInterval(timer)
+    timer = null
+  }
+}
+
 function restartTimer() {
-  clearInterval(timer)
-  if (running.value) timer = setInterval(() => step(1), heroCarousel.autoplay_ms)
-}
-function step(n) {
-  current.value = (current.value + n + slides.length) % slides.length
-}
-function select(i) {
-  current.value = i
-  restartTimer()
+  clearTimer()
+  if (shouldRun.value) {
+    timer = setInterval(() => {
+      current.value = (current.value + 1) % slides.length
+    }, heroCarousel.autoplay_ms)
+  }
 }
 
-watch(running, restartTimer)
-onMounted(() => {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) paused.value = true
-  restartTimer()
-})
-onUnmounted(() => clearInterval(timer))
+watch(shouldRun, restartTimer)
 
-// Deslizar com o dedo
-let startX = 0
-let startY = 0
-function onTouchStart(e) {
-  startX = e.touches[0].clientX
-  startY = e.touches[0].clientY
-}
-function onTouchEnd(e) {
-  const dx = e.changedTouches[0].clientX - startX
-  const dy = e.changedTouches[0].clientY - startY
-  if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return
-  step(dx < 0 ? 1 : -1)
-  restartTimer()
-}
+onMounted(restartTimer)
+onUnmounted(clearTimer)
 
-const isPending = (text) => text.includes('[')
-const clean = (text) => (isPending(text) ? `${text.replace(/[[\]]/g, '')} a confirmar` : text)
+function linkAttrs(btn) {
+  if (!btn) return {}
+  if (btn.external) {
+    return { href: btn.href, target: '_blank', rel: 'noopener noreferrer' }
+  }
+  return { href: btn.href }
+}
 </script>
 
 <template>
   <section
     id="inicio"
-    class="hero"
+    class="hero section"
     aria-roledescription="carrossel"
-    aria-label="Destaques da paróquia"
-    @mouseenter="engaged = true"
-    @mouseleave="engaged = false"
-    @focusin="engaged = $event.target.matches(':focus-visible')"
-    @focusout="engaged = false"
-    @touchstart.passive="onTouchStart"
-    @touchend.passive="onTouchEnd"
+    aria-label="Banners da paróquia"
+    @mouseenter="hovering = true"
+    @mouseleave="hovering = false"
   >
-    <h1 class="hero-name">{{ site.name }}</h1>
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="selo" :class="{ 'selo--solid': slide.id === 1 }">{{ slide.selo }}</span>
+        <h1 class="hero-title">{{ slide.titulo }}</h1>
+        <p class="hero-text">{{ slide.texto }}</p>
 
-    <div class="hero-stage">
-      <article
-        v-for="(s, i) in slides"
-        :key="s.id"
-        class="banner"
-        :class="[`banner--${s.tom}`, { 'banner--active': i === current }]"
-        :inert="i !== current"
-        :aria-hidden="i !== current"
-      >
-        <img
-          class="banner-photo"
-          :src="s.foto.src"
-          :alt="s.foto.alt"
-          :loading="i === 0 ? 'eager' : 'lazy'"
-        />
-        <div class="banner-copy">
-          <h2 class="banner-title">{{ s.titulo }}</h2>
-          <p class="banner-text">{{ s.texto }}</p>
-          <dl class="banner-times">
-            <div v-for="h in s.horarios" :key="h.dia" class="banner-time">
-              <dt :class="{ 'is-pending': isPending(h.dia) }">{{ clean(h.dia) }}</dt>
-              <dd :class="{ 'is-pending': isPending(h.hora) }">{{ clean(h.hora) }}</dd>
-            </div>
-          </dl>
-          <RouterLink class="banner-btn" :to="s.botao.to">{{ s.botao.label }}</RouterLink>
+        <div class="hero-actions">
+          <v-btn
+            class="btn-primary"
+            variant="flat"
+            size="large"
+            v-bind="linkAttrs(slide.botao_principal)"
+          >
+            {{ slide.botao_principal.label }}
+          </v-btn>
+          <v-btn
+            class="btn-outline"
+            variant="outlined"
+            size="large"
+            v-bind="linkAttrs(slide.botao_secundario)"
+          >
+            {{ slide.botao_secundario.label }}
+          </v-btn>
         </div>
-      </article>
-    </div>
 
-    <div v-if="slides.length > 1" class="container hero-nav" role="group" aria-label="Escolher destaque">
-      <button
-        v-for="(s, i) in slides"
-        :key="s.id"
-        type="button"
-        class="hero-tab"
-        :class="{ 'hero-tab--active': i === current }"
-        :aria-current="i === current"
-        @click="select(i)"
-      >
-        {{ s.aba }}
-      </button>
-      <button
-        type="button"
-        class="hero-pause"
-        :aria-label="paused ? 'Retomar a troca automática' : 'Pausar a troca automática'"
-        @click="paused = !paused"
-      >
-        <v-icon :icon="paused ? 'mdi-play' : 'mdi-pause'" size="20" />
-      </button>
+        <div class="hero-controls" role="group" aria-label="Controles do carrossel">
+          <button type="button" class="ctrl-btn" aria-label="Banner anterior" @click="prev">
+            <v-icon icon="mdi-chevron-left" size="22" />
+          </button>
+          <button type="button" class="ctrl-btn" aria-label="Próximo banner" @click="next">
+            <v-icon icon="mdi-chevron-right" size="22" />
+          </button>
+
+          <div class="dots" role="tablist" aria-label="Selecionar banner">
+            <button
+              v-for="(s, i) in slides"
+              :key="s.id"
+              type="button"
+              class="dot"
+              :class="{ 'dot--active': i === current }"
+              role="tab"
+              :aria-selected="i === current"
+              :aria-label="`Banner ${i + 1}: ${s.selo}`"
+              @click="goTo(i)"
+            />
+          </div>
+
+          <button
+            type="button"
+            class="ctrl-btn"
+            :aria-label="paused ? 'Retomar carrossel' : 'Pausar carrossel'"
+            @click="togglePause"
+          >
+            <v-icon :icon="paused ? 'mdi-play' : 'mdi-pause'" size="18" />
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-photo photo-placeholder" role="img" :aria-label="slide.foto.alt">
+          <span>{{ slide.foto.label }}</span>
+        </div>
+
+        <aside class="hero-card card-surface" :aria-label="slide.cartao.destaque">
+          <p class="hero-card__top">
+            <span class="hero-card__dot" aria-hidden="true" />
+            {{ slide.cartao.linha_cima }}
+          </p>
+          <h2 class="hero-card__title">{{ slide.cartao.destaque }}</h2>
+          <p v-if="slide.cartao.complemento" class="hero-card__comp">
+            {{ slide.cartao.complemento }}
+          </p>
+          <p v-if="slide.cartao.rotulo_info" class="hero-card__info">
+            {{ slide.cartao.rotulo_info }}
+          </p>
+          <a
+            v-if="slide.cartao.link"
+            class="text-link hero-card__link"
+            v-bind="linkAttrs(slide.cartao.link)"
+          >
+            {{ slide.cartao.link.label }}
+          </a>
+        </aside>
+      </div>
     </div>
   </section>
 </template>
 
 <style scoped>
-/* Título da página, só para leitores de tela e buscadores */
-.hero-name {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .hero {
-  position: relative;
+  padding-top: 40px;
+  padding-bottom: 72px;
+  background: var(--parish-cream);
+  overflow: hidden;
 }
 
-/* Os banners ficam empilhados na mesma célula: a altura é a do maior e a página não pula. */
-.hero-stage {
+.hero-grid {
   display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 48px;
+  align-items: center;
 }
 
-.banner {
-  --bg: var(--parish-maroon);
-  --fg: #fff;
-  --line: rgba(255, 255, 255, 0.28);
-  --btn-bg: #fff;
-  --btn-fg: var(--parish-maroon);
-  grid-area: 1 / 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  background: var(--bg);
-  color: var(--fg);
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.45s ease, visibility 0s 0.45s;
+.hero-copy {
+  min-width: 0;
 }
 
-.banner--active {
-  opacity: 1;
-  visibility: visible;
-  transition: opacity 0.45s ease;
-}
-
-.banner--azul {
-  --bg: var(--parish-navy);
-  --btn-fg: var(--parish-navy);
-}
-
-.banner--claro {
-  --bg: var(--parish-cream-deep);
-  --fg: var(--parish-navy);
-  --line: rgba(27, 42, 74, 0.22);
-  --btn-bg: var(--parish-maroon);
-  --btn-fg: #fff;
-}
-
-.banner-photo {
-  grid-column: 2;
-  grid-row: 1;
-  width: 100%;
-  height: 100%;
-  min-height: 480px;
-  max-height: 620px;
-  object-fit: cover;
-}
-
-.banner-copy {
-  grid-column: 1;
-  grid-row: 1;
-  align-self: center;
-  width: 100%;
-  max-width: calc(var(--container-max) / 2);
-  margin-left: auto;
-  /* Alinha com o logo: 24px de margem que some quando a tela passa da largura do conteúdo */
-  padding: 48px 56px 48px clamp(0px, calc(24px + var(--container-max) / 2 - 50vw), 24px);
-}
-
-.banner-title {
-  margin: 0;
+.hero-title {
+  margin: 18px 0 16px;
   font-family: var(--font-display);
-  font-size: clamp(2.5rem, 4.8vw, 4rem);
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
   font-weight: 600;
-  line-height: 1.02;
-  text-wrap: balance;
+  line-height: 1.08;
+  color: var(--parish-navy);
+  white-space: pre-line;
 }
 
-.banner-text {
-  margin: 14px 0 26px;
-  max-width: 36ch;
-  font-size: 1.15rem;
-  line-height: 1.45;
-}
-
-.banner-times {
-  margin: 0 0 30px;
-}
-
-.banner-time {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 10px 0;
-  border-top: 1px solid var(--line);
-}
-
-.banner-time:last-child {
-  border-bottom: 1px solid var(--line);
-}
-
-.banner-time dt {
+.hero-text {
+  margin: 0 0 28px;
+  max-width: 38ch;
   font-size: 1.1rem;
+  line-height: 1.6;
+  color: var(--parish-muted);
 }
 
-.banner-time dd {
-  margin: 0;
-  font-size: 1.6rem;
-  font-weight: 700;
-  line-height: 1.2;
-  text-align: right;
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 32px;
 }
 
-.banner-time .is-pending {
-  font-size: 1rem;
-  font-weight: 400;
-  font-style: italic;
+.hero-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
-.banner-btn {
+.ctrl-btn {
   display: inline-flex;
   align-items: center;
-  min-height: 48px;
-  padding: 10px 26px;
-  border-radius: var(--radius-pill);
-  background: var(--btn-bg);
-  color: var(--btn-fg);
-  font-weight: 700;
-}
-
-.banner-btn:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.banner-btn:focus-visible {
-  outline: 3px solid var(--fg);
-  outline-offset: 3px;
-}
-
-.hero-nav {
-  display: flex;
-  align-items: stretch;
-  gap: 28px;
-}
-
-.hero-tab,
-.hero-pause {
-  min-height: 52px;
-  padding: 0 2px;
-  border: 0;
-  background: none;
-  color: var(--parish-muted);
-  font: inherit;
-  cursor: pointer;
-}
-
-.hero-tab {
-  border-top: 3px solid transparent;
-  border-bottom: 3px solid transparent;
-  font-size: 1.05rem;
-}
-
-.hero-tab--active {
-  border-bottom-color: var(--parish-maroon);
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(27, 42, 74, 0.18);
+  background: transparent;
   color: var(--parish-navy);
-  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
 }
 
-.hero-pause {
-  width: 44px;
-  margin-left: auto;
-}
-
-.hero-tab:hover,
-.hero-pause:hover {
+.ctrl-btn:hover,
+.ctrl-btn:focus-visible {
+  border-color: var(--parish-maroon);
   color: var(--parish-maroon);
+  outline: none;
 }
 
-.hero-tab:focus-visible,
-.hero-pause:focus-visible {
-  outline: 2px solid var(--parish-maroon);
-  outline-offset: -2px;
+.dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline: 6px;
 }
 
-@media (max-width: 800px) {
-  .banner {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
+.dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #d8cfc0;
+  cursor: pointer;
+  transition: width 0.2s ease, background 0.2s ease, border-radius 0.2s ease;
+}
+
+.dot--active {
+  width: 28px;
+  border-radius: 999px;
+  background: var(--parish-maroon);
+}
+
+.hero-visual {
+  position: relative;
+  min-height: 420px;
+}
+
+.hero-photo {
+  width: 100%;
+  max-width: 420px;
+  margin-left: auto;
+  aspect-ratio: 4 / 5;
+  border-radius: 220px 220px 28px 28px;
+  box-shadow: 0 18px 40px rgba(27, 42, 74, 0.12);
+}
+
+.hero-card {
+  position: absolute;
+  left: 0;
+  bottom: 24px;
+  width: min(100%, 300px);
+  padding: 20px 22px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+}
+
+.hero-card__top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--parish-gold);
+}
+
+.hero-card__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--parish-maroon);
+  flex-shrink: 0;
+}
+
+.hero-card__title {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 600;
+  color: var(--parish-navy);
+  line-height: 1.2;
+}
+
+.hero-card__comp,
+.hero-card__info {
+  margin: 0 0 8px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--parish-muted);
+}
+
+.hero-card__link {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 0.92rem;
+}
+
+@media (max-width: 960px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
   }
 
-  .banner-photo {
-    grid-column: 1;
-    height: 230px;
+  .hero-visual {
     min-height: 0;
+    max-width: 420px;
+    margin-inline: auto;
+    width: 100%;
   }
 
-  .banner-copy {
-    grid-row: 2;
-    align-self: start;
-    max-width: none;
-    margin: 0;
-    padding: 24px 24px 28px;
+  .hero-photo {
+    margin-inline: auto;
   }
 
-  .banner-text {
-    margin: 8px 0 18px;
-    font-size: 1.05rem;
-  }
-
-  .banner-times {
-    margin-bottom: 22px;
-  }
-
-  .banner-time {
-    padding: 8px 0;
-  }
-
-  .banner-time dd {
-    font-size: 1.4rem;
+  .hero-card {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: 100%;
+    margin-top: -48px;
+    margin-inline: auto;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .banner,
-  .banner--active {
-    transition: none;
+@media (max-width: 600px) {
+  .hero {
+    padding-top: 24px;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+  }
+
+  .hero-actions .v-btn {
+    width: 100%;
   }
 }
 </style>

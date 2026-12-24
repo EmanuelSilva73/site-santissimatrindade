@@ -51,56 +51,68 @@ export const navLinks = [
 ]
 
 /**
- * Banners do topo. Cada um diz uma coisa só: título, uma frase, datas/horários e um botão.
- * - aba: nome curto na barra de seleção
- * - horarios: [{ dia, hora }]. Texto entre colchetes = ainda a confirmar
- * - ate: 'AAAA-MM-DD', último dia em que o banner aparece (opcional)
- * - foto.src: ilustração provisória; troque pela foto (ex.: '/banners/natal.jpg')
- * - tom: 'vinho' | 'azul' | 'claro'
+ * Banners do topo — autoplay 7s, pausa no hover / botão.
+ * `ate` (opcional): 'AAAA-MM-DD', último dia em que o banner aparece.
  */
 export const heroCarousel = {
-  autoplay_ms: 8000,
+  autoplay_ms: 7000,
   slides: [
     {
-      id: 'natal',
-      aba: 'Natal',
-      tom: 'vinho',
+      id: 3,
       ate: '2026-12-25',
+      selo: 'Natal do Senhor',
       titulo: 'Missas de Natal',
       texto: 'Venha celebrar o nascimento de Jesus com a nossa paróquia.',
-      horarios: [
-        { dia: 'Quinta, 24 de dezembro', hora: '[horário]' },
-        { dia: 'Sexta, 25 de dezembro', hora: '[horário]' },
-      ],
-      botao: { label: 'Como chegar', to: '/#contato' },
-      foto: { src: '/banners/natal.svg', alt: 'Maria, José e o Menino Jesus na manjedoura' },
-    },
-    {
-      id: 'adoracao',
-      aba: 'Adoração',
-      tom: 'azul',
-      titulo: 'No colo da Trindade',
-      texto: 'Adoração ao Santíssimo Sacramento, logo após a Santa Missa.',
-      horarios: [{ dia: '[Dia da semana]', hora: '[horário]' }],
-      botao: {
-        label: 'Saiba mais',
-        to: '/noticias/adoracao-ao-santissimo-no-colo-da-trindade',
+      botao_principal: { label: 'Como Chegar', href: '/#contato' },
+      botao_secundario: { label: 'Ver horários de missa', href: '/#horarios' },
+      foto: {
+        alt: 'Celebração do Natal na Igreja Matriz',
+        label: 'Foto — Natal',
       },
-      foto: { src: '/banners/adoracao.svg', alt: 'Ostensório com o Santíssimo Sacramento' },
+      cartao: {
+        linha_cima: '24 e 25 de dezembro',
+        destaque: 'Celebração do Natal',
+        complemento: 'Quinta, 24: [horário a confirmar]',
+        rotulo_info: 'Sexta, 25: [horário a confirmar]',
+      },
     },
     {
-      id: 'missas',
-      aba: 'Missas',
-      tom: 'claro',
-      titulo: 'Horários de missa',
-      texto: 'Na Igreja Matriz. Às segundas não há missa.',
-      horarios: [
-        { dia: 'Domingo', hora: '7h e 19h' },
-        { dia: 'Terça a sexta', hora: '18h' },
-        { dia: 'Sábado', hora: '7h' },
-      ],
-      botao: { label: 'Ver comunidades e confissões', to: '/#horarios' },
-      foto: { src: '/banners/igreja.svg', alt: 'Igreja Matriz' },
+      id: 2,
+      selo: 'Adoração ao Santíssimo',
+      titulo: 'No colo da Trindade',
+      texto: 'Um momento de silêncio e oração diante de Jesus Eucarístico.',
+      botao_principal: {
+        label: 'Saiba mais',
+        href: '/noticias/adoracao-ao-santissimo-no-colo-da-trindade',
+      },
+      botao_secundario: { label: 'Ver horários de missa', href: '/#horarios' },
+      foto: {
+        alt: 'Ostensório com o Santíssimo Sacramento',
+        label: 'Foto — adoração ao Santíssimo',
+      },
+      cartao: {
+        linha_cima: 'Depois da Santa Missa',
+        destaque: 'Adoração ao Santíssimo',
+        complemento: 'Quando: [dia e horário a confirmar]',
+      },
+    },
+    {
+      id: 1,
+      selo: 'Boas-vindas',
+      titulo: 'Em nome do Pai\ne do Filho e do\nEspírito Santo.',
+      texto: 'As portas estão abertas: venha rezar conosco.',
+      botao_principal: { label: 'Ver horários de missa', href: '/#horarios' },
+      botao_secundario: { label: 'Como Chegar', href: '/#contato' },
+      foto: {
+        alt: 'Interior da Igreja Matriz durante a celebração',
+        label: 'Foto — interior da Matriz',
+      },
+      cartao: {
+        linha_cima: 'Missas na Igreja Matriz',
+        destaque: 'Domingo, 7h e 19h',
+        complemento: 'Terça a sexta, 18h',
+        rotulo_info: 'Sábado, 7h',
+      },
     },
   ],
 }
