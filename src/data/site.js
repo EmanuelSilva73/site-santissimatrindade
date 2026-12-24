@@ -84,7 +84,7 @@ export const heroCarousel = {
     {
       id: 2,
       selo: 'Adoração ao Santíssimo',
-      titulo: 'No colo da Trindade',
+      titulo: 'No Colo da Trindade',
       texto: 'Um momento de silêncio e oração diante de Jesus Eucarístico.',
       botao_principal: {
         label: 'Saiba mais',
@@ -96,9 +96,10 @@ export const heroCarousel = {
         label: 'Foto — adoração ao Santíssimo',
       },
       cartao: {
-        linha_cima: 'Todo domingo',
-        destaque: 'Adoração ao Santíssimo',
-        complemento: 'Logo após a missa de domingo.',
+        linha_cima: 'Último domingo de cada mês',
+        destaque: 'Após a missa das 7h',
+        complemento: 'Neste dia, não há outras celebrações na paróquia depois.',
+        rotulo_info: 'Quarta de Adoração: toda quarta, às 19h, na Igreja Matriz.',
       },
     },
     {
@@ -116,7 +117,7 @@ export const heroCarousel = {
         linha_cima: 'Missas na Igreja Matriz',
         destaque: 'Domingo, 7h e 19h',
         complemento: 'Terça a sexta, 18h',
-        rotulo_info: 'Sábado, 7h',
+        rotulo_info: 'Quarta de Adoração, 19h',
       },
     },
   ],
@@ -173,41 +174,50 @@ export const dizimo = {
   pix_note: 'Para ser dizimista, preencha a ficha na secretaria.',
 }
 
+/**
+ * Horários — conferidos com o cartaz da paróquia (dez/2026).
+ * `weekdays` (0 = domingo … 6 = sábado) acende a etiqueta "Hoje" sozinha.
+ * `special`: aviso temporário; aparece até `until`, e nas `dates` a etiqueta "Hoje" fica
+ * apagada, porque valem os horários especiais.
+ */
 export const masses = {
   title: 'Horários de Missa',
-  lead: 'Na Igreja Matriz e nas duas comunidades da paróquia.',
+  lead: 'Na Igreja Matriz e nas três comunidades da paróquia.',
   note: 'Em solenidades e festas os horários podem mudar. Na dúvida, ligue para a secretaria: (86) 3305-3327.',
   phone: '(86) 3305-3327',
   phone_href: 'tel:+558633053327',
+  special: {
+    title: 'Missas de Natal',
+    text: 'Vigília de Natal na quinta, 24/12, às 19h. Natal do Senhor na sexta, 25/12, às 9h e às 19h.',
+    dates: ['2026-12-24', '2026-12-25'],
+    until: '2026-12-25',
+  },
   matriz: {
     title: 'Na Igreja Matriz',
     rows: [
-      { day: 'Domingo', times: ['7h', '19h'] },
-      { day: 'Segunda-feira', empty: 'Não há missa' },
-      { day: 'Terça a sexta', times: ['18h'], today: true },
-      { day: 'Sábado', times: ['7h'] },
+      { day: 'Domingo', times: ['7h', '19h'], weekdays: [0] },
+      { day: 'Segunda-feira', empty: 'Não há missa', weekdays: [1] },
+      { day: 'Terça a sexta', times: ['18h'], weekdays: [2, 3, 4, 5] },
+      { day: 'Quarta de Adoração', times: ['19h'], weekdays: [3] },
+      { day: 'Sábado', empty: 'Missa nas comunidades', weekdays: [6] },
     ],
+    note_title: 'No Colo da Trindade',
+    note: 'No último domingo de cada mês, após a missa da manhã. Neste dia, não há outra celebração na paróquia depois.',
   },
   communities: {
     title: 'Nas Comunidades',
     items: [
-      {
-        name: 'Nossa Senhora da Esperança',
-        day: 'Domingo',
-        time: '17h',
-      },
-      {
-        name: 'Santa Helena',
-        day: 'Sábado',
-        time: '19h',
-      },
+      { name: 'São Manoel', day: 'Sábado', time: '17h' },
+      { name: 'Santa Helena', day: 'Sábado', time: '19h' },
+      { name: 'Nossa Senhora da Esperança', day: 'Domingo', time: '17h' },
     ],
   },
   confessions: {
     title: 'Confissões',
-    day: 'Terça e sexta',
+    day: 'Terça, quarta e sexta',
     place: 'Na Igreja Matriz',
-    time: '9h às 11h',
+    time: '15h às 18h',
+    note: 'Sujeito a alterações. Confirme com a secretaria antes de vir.',
   },
 }
 
@@ -313,11 +323,12 @@ export const sacraments = {
     {
       id: 'confissao',
       title: 'Confissão',
-      text: 'Na Igreja Matriz, às terças e sextas, das 9h às 11h.',
+      text: 'Na Igreja Matriz, às terças, quartas e sextas, das 15h às 18h.',
       icon: 'mdi-key-variant',
       documentos: ['Não é preciso apresentar documentos.'],
       procedimento: [
-        'Venha à Igreja Matriz às terças e sextas, das 9h às 11h.',
+        'Venha à Igreja Matriz às terças, quartas e sextas, das 15h às 18h.',
+        'Confirme antes com a secretaria: os horários podem mudar.',
         'Antes, faça um exame de consciência.',
         'Para confissão em outro horário ou de pessoa doente, combine com a secretaria.',
       ],
@@ -410,7 +421,7 @@ export const celebrations = {
 export const history = {
   title: 'Nossa História',
   paragraphs: [
-    'A Paróquia Santíssima Trindade fica no bairro Primavera, na zona Norte de Teresina, e pertence à Forania Norte I da Arquidiocese de Teresina. Reúne a Igreja Matriz e as comunidades Nossa Senhora da Esperança e Santa Helena.',
+    'A Paróquia Santíssima Trindade fica no bairro Primavera, na zona Norte de Teresina, e pertence à Forania Norte I da Arquidiocese de Teresina. Reúne a Igreja Matriz e as comunidades Nossa Senhora da Esperança, Santa Helena e São Manoel.',
     'Foi nesta igreja que começou a Missa da Misericórdia, celebração que reúne milhares de fiéis e hoje é Patrimônio Cultural Imaterial do Piauí.',
   ],
   pastor_label: 'Pároco',
@@ -429,7 +440,7 @@ export const history = {
 export const historyPage = {
   title: 'Nossa História',
   resumo:
-    'Da Igreja Matriz no bairro Primavera às comunidades Nossa Senhora da Esperança e Santa Helena: a caminhada de fé da Paróquia Santíssima Trindade na zona Norte de Teresina.',
+    'Da Igreja Matriz no bairro Primavera às comunidades Nossa Senhora da Esperança, Santa Helena e São Manoel: a caminhada de fé da Paróquia Santíssima Trindade na zona Norte de Teresina.',
   breadcrumb_parent: 'A Paróquia',
   hero_icon: 'mdi-church-outline',
   photo_url: '', // imagem (Directus file) — vazio = placeholder
@@ -438,7 +449,7 @@ export const historyPage = {
   body: [
     ...history.paragraphs,
     '[Texto a confirmar com a secretaria: origem da paróquia, data de criação e quem a instituiu.]',
-    '[Texto a confirmar com a secretaria: construção da Igreja Matriz e formação das comunidades Nossa Senhora da Esperança e Santa Helena.]',
+    '[Texto a confirmar com a secretaria: construção da Igreja Matriz e formação das comunidades Nossa Senhora da Esperança, Santa Helena e São Manoel.]',
     '[Texto a confirmar com a secretaria: párocos que serviram à paróquia e marcos da vida pastoral.]',
   ],
   quote: {
@@ -482,7 +493,7 @@ export const historyPage = {
       id: 5,
       sort: 5,
       year: '[Ano a confirmar]',
-      title: 'Comunidades Nossa Senhora da Esperança e Santa Helena',
+      title: 'Comunidades Nossa Senhora da Esperança, Santa Helena e São Manoel',
       description: '[Texto a confirmar com a secretaria]',
     },
   ],
@@ -531,7 +542,7 @@ export const parocos = [
     biografia: [
       'Conhecido como Padre Toinho ou Padre Cruz, é o atual pároco da Paróquia Santíssima Trindade.',
       'Em 2026, comemorou 40 anos de ordenação sacerdotal.',
-      'Criou o "No Colo da Trindade", momento de adoração ao Santíssimo Sacramento após a Santa Missa.',
+      'Criou o "No Colo da Trindade", momento de adoração ao Santíssimo Sacramento no último domingo de cada mês, após a missa da manhã.',
       '[Biografia completa a confirmar com a secretaria]',
     ],
     frase: '[Frase marcante a confirmar]',
@@ -890,6 +901,11 @@ export const contact = {
       slug: 'santa-helena',
       note: 'missa aos sábados, às 19h.',
     },
+    {
+      name: 'São Manoel',
+      slug: 'sao-manoel',
+      note: 'missa aos sábados, às 17h.',
+    },
   ],
 }
 
@@ -899,7 +915,7 @@ export const contact = {
 export const comunidadesPage = {
   title: 'Nossas Comunidades',
   resumo:
-    'A Paróquia Santíssima Trindade reúne a Igreja Matriz, no bairro Primavera, e as comunidades Nossa Senhora da Esperança e Santa Helena.',
+    'A Paróquia Santíssima Trindade reúne a Igreja Matriz, no bairro Primavera, e as comunidades Nossa Senhora da Esperança, Santa Helena e São Manoel.',
   breadcrumb_parent: 'A Paróquia',
   breadcrumb_label: 'Comunidades',
   hero_icon: 'mdi-home-group',
@@ -981,6 +997,23 @@ export const comunidades = [
     endereco: '[A confirmar com a secretaria]',
     bairro: '',
     missas: missasDaComunidade('Santa Helena'),
+    maps_url: '',
+    festa_padroeiro: '[A confirmar com a secretaria]',
+  },
+  {
+    id: 4,
+    sort: 4,
+    nome: 'Comunidade São Manoel',
+    slug: 'sao-manoel',
+    tipo: 'Comunidade',
+    icone: 'mdi-church-outline',
+    padroeiro: 'São Manoel',
+    foto_url: '',
+    foto_alt: 'Foto da Comunidade São Manoel',
+    descricao: '[Descrição a confirmar com a secretaria]',
+    endereco: '[A confirmar com a secretaria]',
+    bairro: '',
+    missas: missasDaComunidade('São Manoel'),
     maps_url: '',
     festa_padroeiro: '[A confirmar com a secretaria]',
   },

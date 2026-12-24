@@ -1,5 +1,27 @@
 <script setup>
 import { masses, liturgyToday } from '../data/site'
+
+// Data em Teresina (AAAA-MM-DD), qualquer que seja o fuso do visitante
+const hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Fortaleza' })
+const diaSemana = new Date(`${hoje}T12:00:00Z`).getUTCDay()
+const especial = masses.special && masses.special.until >= hoje ? masses.special : null
+const diaEspecial = especial?.dates.includes(hoje)
+
+// Último domingo do mês: "No Colo da Trindade" após a missa da manhã, sem outras missas depois.
+// O aviso aparece sozinho na semana que termina nesse domingo.
+const domingo = new Date(`${hoje}T12:00:00Z`)
+domingo.setUTCDate(domingo.getUTCDate() + ((7 - diaSemana) % 7))
+const seguinte = new Date(domingo)
+seguinte.setUTCDate(domingo.getUTCDate() + 7)
+const ultimoDomingo = seguinte.getUTCMonth() !== domingo.getUTCMonth()
+const dataDomingo = domingo.toLocaleDateString('pt-BR', {
+  day: '2-digit',
+  month: '2-digit',
+  timeZone: 'UTC',
+})
+
+const isToday = (row) =>
+  !diaEspecial && !(ultimoDomingo && diaSemana === 0) && row.weekdays.includes(diaSemana)
 </script>
 
 <template>
@@ -7,6 +29,15 @@ import { masses, liturgyToday } from '../data/site'
     <div class="container">
       <h2 class="section-title">{{ masses.title }}</h2>
       <p class="section-lead">{{ masses.lead }}</p>
+
+      <p v-if="especial" class="masses-special">
+        <strong>{{ especial.title }}:</strong> {{ especial.text }}
+      </p>
+      <p v-if="ultimoDomingo" class="masses-special masses-special--light">
+        <strong>{{ diaSemana === 0 ? 'Hoje' : 'Neste domingo' }}, {{ dataDomingo }}:</strong>
+        {{ masses.matriz.note_title }} após a missa das 7h. Não haverá outras missas na paróquia
+        depois, nem nas comunidades.
+      </p>
 
       <v-row>
         <v-col cols="12" md="4">
@@ -17,11 +48,11 @@ import { masses, liturgyToday } from '../data/site'
                 v-for="(row, i) in masses.matriz.rows"
                 :key="i"
                 class="mass-row"
-                :class="{ 'mass-row--today': row.today }"
+                :class="{ 'mass-row--today': isToday(row) }"
               >
                 <div class="mass-row__day">
                   <span>{{ row.day }}</span>
-                  <span v-if="row.today" class="today-pill">Hoje</span>
+                  <span v-if="isToday(row)" class="today-pill">Hoje</span>
                 </div>
                 <div class="mass-row__times">
                   <template v-if="row.empty">
@@ -33,6 +64,9 @@ import { masses, liturgyToday } from '../data/site'
                 </div>
               </li>
             </ul>
+            <p class="mass-obs">
+              <strong>{{ masses.matriz.note_title }}:</strong> {{ masses.matriz.note }}
+            </p>
           </div>
         </v-col>
 
@@ -59,6 +93,7 @@ import { masses, liturgyToday } from '../data/site'
               </div>
               <span class="time-pill time-pill--wide">{{ masses.confessions.time }}</span>
             </div>
+            <p class="mass-obs">{{ masses.confessions.note }}</p>
           </div>
         </v-col>
 
@@ -104,6 +139,28 @@ import { masses, liturgyToday } from '../data/site'
 </template>
 
 <style scoped>
+.masses-special {
+  margin: 0 0 24px;
+  padding: 14px 20px;
+  border-radius: 12px;
+  background: var(--parish-maroon);
+  color: #fff;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.masses-special--light {
+  background: var(--parish-cream-deep);
+  color: var(--parish-navy);
+}
+
+.mass-obs {
+  margin: 14px 0 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--parish-muted);
+}
+
 .masses {
   background: var(--parish-cream);
 }
