@@ -887,7 +887,7 @@ export const contact = {
     'Primavera, Teresina – PI',
   ],
   phone_label: 'Secretaria',
-  cnpj: '[CNPJ a confirmar]',
+  cnpj: '06.516.967/0010-06',
   phone: '(86) 3305-3327',
   phone_href: 'tel:+558633053327',
   instagram_label: 'Instagram',
