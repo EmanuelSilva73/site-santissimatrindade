@@ -2,7 +2,7 @@
   "paroquia": {
     "nome": "Paróquia Santíssima Trindade",
     "arquidiocese": "Arquidiocese de Teresina",
-    "forania": "",
+    "forania": "Forania Norte I",
     "telefone": "(86) 3305-3327",
     "whatsapp": "",
     "cnpj": "06.516.967/0010-06",
@@ -15,6 +15,7 @@
       "A Paróquia Santíssima Trindade fica no bairro Primavera, na zona Norte de Teresina, e pertence à Forania Norte I da Arquidiocese de Teresina. Reúne a Igreja Matriz e as comunidades Nossa Senhora da Esperança, Santa Helena e São Manoel.",
       "Foi nesta igreja que começou a Missa da Misericórdia, celebração que reúne milhares de fiéis e hoje é Patrimônio Cultural Imaterial do Piauí."
     ],
+    "chave_pix": "",
     "pix_favorecido": "Paróquia Santíssima Trindade",
     "foto": null,
     "pix_qr": null
