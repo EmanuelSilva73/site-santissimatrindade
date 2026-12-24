@@ -2,7 +2,7 @@
 // Abrir: clique duplo em Painel.bat (Windows) ou "bun run painel".
 import { spawn, spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { ARQUIVO_ENV, PASTA_DIRECTUS, RAIZ, lerConfig } from './lib/config.mjs'
 import { configurar } from './lib/configurar.mjs'
@@ -10,6 +10,9 @@ import { fazerBackup } from './lib/backup.mjs'
 import { publicar } from './lib/publicar.mjs'
 
 const windows = process.platform === 'win32'
+/** Aberto pelo ícone, sem janela: as mensagens vão para directus/database/painel.log */
+const oculto = !!process.env.PAINEL_OCULTO
+const dados = (arquivo) => path.join(PASTA_DIRECTUS, 'database', arquivo)
 const avisar = (texto) => console.log(`[${new Date().toLocaleTimeString('pt-BR')}] ${texto}`)
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms))
 
@@ -135,10 +138,51 @@ async function ligar(config) {
   throw new Error('O painel demorou demais para ligar.')
 }
 
+/** Troca o atalho antigo pelos ícones que abrem e desligam o painel sem janela. */
+function criarAtalhos() {
+  if (!windows || existsSync(dados('.atalhos'))) return
+  const script = path.join(RAIZ, 'scripts', 'windows', 'atalhos.ps1')
+  const r = spawnSync(
+    'powershell',
+    ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script],
+    { encoding: 'utf8' },
+  )
+  if (r.status !== 0) {
+    avisar(`Não criou os ícones: ${r.stderr || r.error}`)
+    return
+  }
+  writeFileSync(dados('.atalhos'), '1')
+  avisar('Ícones criados na área de trabalho: "Painel da Paroquia" e "Desligar painel".')
+  if (!oculto) avisar('Para usar sem esta janela, feche-a e abra pelo ícone "Painel da Paroquia".')
+}
+
+/** Espera o próximo envio, ou menos, se clicarem em "Desligar painel". */
+async function esperarOuDesligar(ms) {
+  for (const fim = Date.now() + ms; Date.now() < fim; ) {
+    if (existsSync(dados('.desligar'))) return true
+    await esperar(1000)
+  }
+  return existsSync(dados('.desligar'))
+}
+
+async function desligar(config) {
+  let resultado = 'Tudo o que você salvou já foi enviado para o site.'
+  try {
+    await publicar(config)
+  } catch (erro) {
+    avisar(`Atenção, não publicou: ${erro.message}`)
+    resultado = 'Não deu para enviar as últimas mudanças agora. Elas vão para o site na próxima vez que você abrir o painel.'
+  }
+  avisar('Painel desligado.')
+  rmSync(dados('.pid'), { force: true })
+  writeFileSync(dados('.desligado'), `Painel desligado. O site continua no ar.\n\n${resultado}`)
+  process.exit(0)
+}
+
 function abrirNavegador(url) {
   if (process.argv.includes('--sem-navegador')) return
   const [comando, args] = windows ? ['cmd', ['/c', 'start', '', url]] : ['xdg-open', [url]]
-  spawn(comando, args, { stdio: 'ignore', detached: true }).on('error', () => {}).unref()
+  spawn(comando, args, { stdio: 'ignore', detached: true, windowsHide: true }).on('error', () => {}).unref()
 }
 
 try {
@@ -148,6 +192,8 @@ try {
   instalar()
   const config = lerConfig()
   await ligar(config)
+  rmSync(dados('.desligar'), { force: true })
+  writeFileSync(dados('.pid'), String(process.pid))
   const criadas = await configurar(config)
   if (criadas.length) avisar(`Criado no painel: ${criadas.join(', ')}.`)
 
@@ -156,6 +202,7 @@ try {
   O que você salvar vai para o site a cada ${config.intervalo} minutos.
   Deixe esta janela aberta. Para desligar, feche-a: o site continua no ar.
 `)
+  criarAtalhos()
   abrirNavegador('http://localhost:8055/admin/content')
 
   let ultima = ''
@@ -174,7 +221,7 @@ try {
     }
     if (mensagem !== ultima || mensagem.startsWith('Enviado')) avisar(mensagem)
     ultima = mensagem
-    await esperar(config.intervalo * 60_000)
+    if (await esperarOuDesligar(config.intervalo * 60_000)) await desligar(config)
   }
 } catch (erro) {
   console.error(`\n${erro.message}\n`)

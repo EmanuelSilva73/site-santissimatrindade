@@ -36,11 +36,8 @@
   git push --dry-run origin $ramo; Conferir 'entrar no GitHub'
   bun install; Conferir 'instalar o site'
 
-  $atalho = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'Painel da Paroquia.lnk'))
-  $atalho.TargetPath = Join-Path $pasta 'Painel.bat'
-  $atalho.WorkingDirectory = $pasta
-  $atalho.Save()
+  powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $pasta 'scripts\windows\atalhos.ps1'); Conferir 'criar os icones'
 
-  Write-Host "`nPronto. O atalho 'Painel da Paroquia' esta na area de trabalho. Abrindo agora..."
+  Write-Host "`nPronto. Os icones 'Painel da Paroquia' e 'Desligar painel' estao na area de trabalho. Abrindo agora..."
   Start-Process (Join-Path $pasta 'Painel.bat')
 }
